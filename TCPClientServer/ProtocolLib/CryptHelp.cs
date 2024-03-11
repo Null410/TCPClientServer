@@ -1,0 +1,201 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Pipes;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ProtocolLib
+{
+    internal static class CryptHelp
+    {
+        static readonly Encoding dataEncoding = Encoding.GetEncoding("windows-1251");
+        static readonly CipherMode aesMode = CipherMode.CBC;
+        static readonly PaddingMode paddingMode = PaddingMode.ISO10126;
+        static readonly int aesBlockSize = 128;
+        static readonly int aesByteBlockSize = aesBlockSize / 8;
+        static readonly int aesKeySize = 256;
+        public static readonly int AesByteKeySize = aesKeySize / 8;
+        public static readonly int IterationsMin = 10000;
+        static readonly int publicKeyByteSize = 72;
+        public static void FillRandom(out byte[] bytes)
+        {
+            bytes = new byte[AesByteKeySize];
+            using (var rngCsp = new RNGCryptoServiceProvider())
+            {
+                rngCsp.GetBytes(bytes);
+            }
+        }
+        public static byte[] GetBytes(string str)
+        {
+            return dataEncoding.GetBytes(str);
+        }
+        public static string GetStr(byte[] bytes)
+        {
+            return dataEncoding.GetString(bytes);
+        }
+        public static byte[] CombineArrays(byte[] first, byte[] second)
+        {
+            byte[] res = new byte[first.Length + second.Length];
+            Array.Copy(first, res, first.Length);
+            Array.Copy(second, 0, res, first.Length, second.Length);
+            return res;
+        }
+        public static byte[] ComputeHash(byte[] value)
+        {
+            using (SHA256 sha256 = SHA256.Create())
+            {
+                return sha256.ComputeHash(value);
+            }
+        }
+        public static byte[] ComputeHash(string value)
+        {
+            return ComputeHash(dataEncoding.GetBytes(value));
+        }
+
+        public static bool CompareWithHash(byte[] hash, byte[] value)
+        {
+            return hash.SequenceEqual(ComputeHash(value));
+        }
+        public static bool CompareWithHash(byte[] hash, string value)
+        {
+            return CompareWithHash(hash, dataEncoding.GetBytes(value));
+        }
+        public static byte[] ComputeHMAC(byte[] value, byte[] key)
+        {
+            using (var hmac = new HMACSHA256(key))
+            {
+                return hmac.ComputeHash(value);
+            }
+        }
+        /*public static bool CompareWithHMAC(byte[] hash, byte[] value, byte[] key)
+        {
+            return hash.SequenceEqual(ComputeHMAC(value, key));
+        }*/
+        static Aes getAes(byte[] key, byte[] IV)
+        {
+            Aes aes = getAes(key);
+            aes.IV = IV;
+            return aes;
+        }
+        static Aes getAes(byte[] key)
+        {
+            Aes aes = Aes.Create();
+            aes.BlockSize = aesBlockSize;
+            aes.KeySize = aesKeySize;
+            aes.Key = key;
+            aes.Mode = aesMode;
+            aes.Padding = paddingMode;
+            return aes;
+        }
+        public static byte[] EncryptAes(string value, byte[] key)
+        {
+            using (Aes aes = getAes(key))
+            {
+                byte[] IV = aes.IV;
+                ICryptoTransform encryptor = aes.CreateEncryptor(aes.Key, IV);
+                using (var ms = new MemoryStream())
+                {
+                    ms.Write(IV, 0, IV.Length);
+                    using (var cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
+                    {
+                        using (StreamWriter sw = new StreamWriter(cs))
+                        {
+                            sw.Write(value);
+                        }
+                    }
+                    return ms.ToArray();
+                }
+            }
+        }
+        public static byte[] EncryptAes(byte[] value, byte[] key)
+        {
+            return EncryptAes(dataEncoding.GetString(value), key);
+        }
+        public static byte[] EncryptAes(int value, byte[] key)
+        {
+            return EncryptAes(BitConverter.GetBytes(value), key);
+        }
+
+        static string DecryptAes(byte[] value, byte[] key, byte[] IV)
+        {
+            using (Aes aes = getAes(key, IV))
+            {
+                ICryptoTransform decryptor = aes.CreateDecryptor(aes.Key, aes.IV);
+                using (var ms = new MemoryStream(value))
+                {
+                    using (var cs = new CryptoStream(ms, decryptor, CryptoStreamMode.Read))
+                    {
+                        using (var sr = new StreamReader(cs))
+                        {
+                            return sr.ReadToEnd();
+                        }
+                    }
+                }
+            }
+        }
+        /*public static string DecryptAes(string value, byte[] key, byte[] IV)
+        {
+            return DecryptAes(encoding.GetBytes(value), key, IV);
+        }*/
+        public static byte[] DecryptAesToBytes(byte[] value, byte[] key, byte[] IV)
+        {
+            return dataEncoding.GetBytes(DecryptAes(value, key, IV));
+        }
+        /*public static byte[] DecryptBytesAes(string value, byte[] key, byte[] IV)
+        {
+            return encoding.GetBytes(DecryptAes(value, key, IV));
+        }*/
+
+        static string DecryptAes(byte[] bytes, byte[] key)
+        {
+            byte[] IV = new byte[aesByteBlockSize];
+            byte[] value = new byte[bytes.Length - IV.Length];
+            Array.Copy(bytes, IV, IV.Length);
+            Array.Copy(bytes, IV.Length, value, 0, value.Length);
+            return DecryptAes(value, key, IV);
+        }
+        public static byte[] DecryptAesToBytes(byte[] bytes, byte[] key)
+        {
+            return dataEncoding.GetBytes(DecryptAes(bytes, key));
+        }
+        public static int DecryptAesToInt(byte[] bytes, byte[] key)
+        {
+            return BitConverter.ToInt32(dataEncoding.GetBytes(DecryptAes(bytes, key)), 0);
+        }
+        public static byte[] GetKeyPbkdf2(byte[] password, byte[] salt, int iterations)
+        {
+            using (var pbkdf2 = new Rfc2898DeriveBytes(password, salt, iterations, HashAlgorithmName.SHA256))
+            {
+                return pbkdf2.GetBytes(AesByteKeySize);
+            }
+        }
+        public static bool TryGetOtherPK(byte[] date, byte[] R, byte[] KeyPbkdf2, out byte[] PK)
+        {
+            PK = new byte[CryptHelp.publicKeyByteSize];
+            Array.Copy(date, PK, PK.Length);
+            // то, что должно получится
+            byte[] toHmac = CombineArrays(PK, R);
+            var hmac = CryptHelp.ComputeHMAC(toHmac, KeyPbkdf2);
+            // что прислал сервер
+            byte[] sHmac = new byte[hmac.Length];
+            Array.Copy(date, PK.Length, sHmac, 0, sHmac.Length);
+            return hmac.SequenceEqual(sHmac);
+        }
+        public static ECDiffieHellmanCng GetDH()
+        {
+            return new ECDiffieHellmanCng(aesKeySize)
+            {
+                KeyDerivationFunction = ECDiffieHellmanKeyDerivationFunction.Hash,
+                HashAlgorithm = CngAlgorithm.Sha256
+            };
+        }
+        public static byte[] GetSharedSecret(ECDiffieHellmanCng DH, byte[] publicKey)
+        {
+            return DH.DeriveKeyMaterial(CngKey.Import(publicKey, CngKeyBlobFormat.EccPublicBlob));
+        }
+    }
+}

@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.6.33723.286
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TCPClient", "TCPClient\TCPClient.csproj", "{9C2886C1-7BC0-4DBA-9DD2-9E3FC59CC09D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TCPServer", "TCPServer\TCPServer.csproj", "{F2AE97DF-6CF3-46F0-AED9-87D7FA0E6382}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProtocolLib", "ProtocolLib\ProtocolLib.csproj", "{CE91C2E7-00C4-46B8-9A6D-19253F7CF507}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9C2886C1-7BC0-4DBA-9DD2-9E3FC59CC09D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9C2886C1-7BC0-4DBA-9DD2-9E3FC59CC09D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9C2886C1-7BC0-4DBA-9DD2-9E3FC59CC09D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9C2886C1-7BC0-4DBA-9DD2-9E3FC59CC09D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F2AE97DF-6CF3-46F0-AED9-87D7FA0E6382}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F2AE97DF-6CF3-46F0-AED9-87D7FA0E6382}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F2AE97DF-6CF3-46F0-AED9-87D7FA0E6382}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F2AE97DF-6CF3-46F0-AED9-87D7FA0E6382}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CE91C2E7-00C4-46B8-9A6D-19253F7CF507}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CE91C2E7-00C4-46B8-9A6D-19253F7CF507}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CE91C2E7-00C4-46B8-9A6D-19253F7CF507}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CE91C2E7-00C4-46B8-9A6D-19253F7CF507}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {84173B83-6128-4D5D-A361-2C0388D40F27}
+	EndGlobalSection
+EndGlobal
