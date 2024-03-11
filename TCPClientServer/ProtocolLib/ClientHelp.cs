@@ -96,7 +96,7 @@ namespace ProtocolLib
             byte[] toEncrypt = CryptHelp.CombineArrays(Rc, timeTicks);
             byte[] encrypt = CryptHelp.EncryptAes(toEncrypt, HSP);
             byte[] toSend = CryptHelp.CombineArrays(encrypt, loginBytes);
-            
+            AddAuthCode(ref toSend, AuthCode.Login);
             tcpClient.Send(toSend);
             return Rc;
         }

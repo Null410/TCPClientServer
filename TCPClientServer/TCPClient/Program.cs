@@ -34,11 +34,6 @@ namespace TCPClient
         }
         static void Main(string[] args)
         {
-            var DH11 = getDH();
-            var pp11 = DH11.ExportExplicitParameters(false);
-            var curve = pp11.Curve;
-            var publicKey = DH11.PublicKey.ToByteArray();
-            var Q = pp11.Q;
             Console.ReadKey();
             using (var tcpClient = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
             {
@@ -47,29 +42,7 @@ namespace TCPClient
                     tcpClient.Connect("127.0.0.1", 8888);
                     byte[] buffer = new byte[2048];
                     byte[] bytesRead;
-                    /*int i = 0;
-                    while (i < 4)
-                    {
-                        string word = getStr(i);
-                        ++i;
 
-                        byte[] data = Encoding.Default.GetBytes(word);
-                        // отправляем данные
-                        tcpClient.Send(data);
-                        Console.WriteLine("SEND");
-
-                        // буфер для считывания одного байта
-                        var bytesRead = new byte[2048];
-                        // считываем данные до конечного символа
-                        var count = tcpClient.Receive(bytesRead);
-                        
-                        var translation = Encoding.Default.GetString(bytesRead);
-                        Console.WriteLine($"Слово {translation}");
-                        Thread.Sleep(1000);
-                    }
-                    // отправляем маркер завершения подключения - END
-                    //tcpClient.Send(Encoding.Default.GetBytes("END"));
-                    Thread.Sleep(10000);*/
                     var DH = getDH();
                     var pk = DH.PublicKey.ToByteArray();
                     tcpClient.Send(pk);

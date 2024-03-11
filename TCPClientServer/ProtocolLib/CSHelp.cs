@@ -56,6 +56,19 @@ namespace ProtocolLib
             Array.Copy(data, 1, tmp, 0, tmp.Length);
             data = tmp;
         }
+        protected void AddAuthCode(ref byte[] data, AuthCode authCode)
+        {
+            byte code = (byte)authCode;
+            if (data.Length == 0)
+            {
+                data = new byte[] { code };
+                return;
+            }
+            byte[] tmp = new byte[data.Length + 1];
+            tmp[0] = code;
+            Array.Copy(data, 0, tmp, 1, data.Length);
+            data = tmp;
+        }
     }
     public enum AuthCode
     {
