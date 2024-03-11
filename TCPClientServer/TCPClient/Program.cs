@@ -22,58 +22,20 @@ namespace TCPClient
             }
             Console.WriteLine();
         }
-        static ECDiffieHellmanCng getDH()
-        {
-            var DH = new ECDiffieHellmanCng(256)
-            {
-                KeyDerivationFunction = ECDiffieHellmanKeyDerivationFunction.Hash,
-                HashAlgorithm = CngAlgorithm.Sha256
-               
-            };
-            return DH;
-        }
         static void Main(string[] args)
         {
             Console.ReadKey();
-            using (var tcpClient = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
+            ClientHelp client = new ClientHelp("127.0.0.1", 8888, "device", "app", 360_000);
+            string value = "user";
+            try
             {
-                try
-                {
-                    tcpClient.Connect("127.0.0.1", 8888);
-                    byte[] buffer = new byte[2048];
-                    byte[] bytesRead;
-
-                    var DH = getDH();
-                    var pk = DH.PublicKey.ToByteArray();
-                    tcpClient.Send(pk);
-                    // считываем данные до конечного символа
-                    var count = tcpClient.Receive(buffer);
-                    bytesRead = new byte[count];
-                    Array.Copy(buffer, bytesRead, bytesRead.Length);
-                    byte[] sharedSecret = DH.DeriveKeyMaterial(CngKey.Import(bytesRead, CngKeyBlobFormat.EccPublicBlob));
-                    WriteBytes("Общий ключ", sharedSecret);
-
-                    tcpClient.Send(sharedSecret);
-                    count = tcpClient.Receive(buffer);
-                    bytesRead = new byte[count];
-                    Array.Copy(buffer, bytesRead, bytesRead.Length);
-                    Console.WriteLine(sharedSecret.SequenceEqual(bytesRead));
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex.Message);
-                }
-                Console.ReadKey();
+                client.TryLogin(value, value, out byte[] SK, out int sessionId);
             }
-        }
-        static string getStr(int s = 1, int n = 2048)
-        {
-            StringBuilder sb = new StringBuilder(n);
-            for (int i = 1; i <= n; ++i)
+            catch (Exception ex)
             {
-                sb.Append(s);
+                Console.WriteLine(ex.ToString());
             }
-            return sb.ToString();
+            Console.ReadKey();
         }
     }
 }

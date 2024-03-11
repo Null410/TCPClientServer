@@ -14,14 +14,14 @@ namespace ProtocolLib
     {
         static readonly Encoding dataEncoding = Encoding.GetEncoding("windows-1251");
         static readonly CipherMode aesMode = CipherMode.CBC;
-        static readonly PaddingMode paddingMode = PaddingMode.ISO10126;
+        static readonly PaddingMode paddingMode = PaddingMode.PKCS7;
         static readonly int aesBlockSize = 128;
         static readonly int aesByteBlockSize = aesBlockSize / 8;
         static readonly int aesKeySize = 256;
         public static readonly int AesByteKeySize = aesKeySize / 8;
         public static readonly int IterationsMin = 10_000;
         static readonly int IterationsMax = 100_000;
-        public static readonly int EncrytpRcSize = aesByteBlockSize * 2 + AesByteKeySize;
+        public static readonly int EncrytpRcSize = AesByteKeySize * 2 + aesByteBlockSize;
         static readonly int publicKeyByteSize = 72;
         public static void GetRandomBytes(out byte[] bytes)
         {

@@ -44,6 +44,7 @@ namespace ProtocolLib
             catch (Exception ex)
             {
                 Stop();
+                consoleWrite(ex.Message);
                 throw ex;
             }
         }
@@ -88,42 +89,53 @@ namespace ProtocolLib
             if (!database.TryGetUser(login, out var user))
             {
                 tcpClient.Send(GetByteAuthCode(AuthCode.UserNotFound));
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Пользователь не найден");
+                return false;
             };
-            // Rc + временная метка
-            byte[] decrypt = CryptHelp.DecryptAesToBytes(encrypt, user.HSP);
-            if (!CheckTimestamp(decrypt))
+            ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Пользователь найден");
+            try
             {
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка не действительна");
+                // Rc + временная метка            
+                byte[] decrypt = CryptHelp.DecryptAesToBytes(encrypt, user.HSP);
+                if (!CheckTimestamp(decrypt))
+                {
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
+                    return false;
+                }
+                // get Rc
+                byte[] Rc = new byte[CryptHelp.AesByteKeySize];
+                Array.Copy(decrypt, Rc, Rc.Length);
+                // send Rs
+                byte[] Rs = SendRsParams(tcpClient, out byte[] salt, out int iterations, Rc);
+
+                data = Receive(tcpClient, buffer);
+                // get Pbkdf2 key
+                byte[] KeyPbkdf2 = CryptHelp.GetKeyPbkdf2(user.HSP, salt, iterations);
+                // Проверяем подлинность и получаем PK
+                if (!CryptHelp.TryGetOtherPK(data, Rs, KeyPbkdf2, out byte[] PK))
+                {
+                    return false;
+                }
+                // send PK with hmac
+                var DH = SendPK(tcpClient, Rc, KeyPbkdf2);
+
+                // get device and app
+                data = Receive(tcpClient, buffer);
+                byte[] SK = CryptHelp.GetSharedSecret(DH, PK);
+
+                // Write SK to database
+                string[] tmp = CryptHelp.DecryptAes(data, SK).Split(split);
+                int sessionId = database.WriteSessionKey(user.Id, tmp[0], tmp[1], SK);
+
+                //Send sessionId
+                data = CryptHelp.EncryptAes(sessionId, SK);
+                tcpClient.Send(data);
+            }
+            catch(CryptographicException ex)
+            {
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, ex.Message);
                 return false;
             }
-            // get Rc
-            byte[] Rc = new byte[CryptHelp.AesByteKeySize];
-            Array.Copy(decrypt, Rc, Rc.Length);
-            // send Rs
-            byte[] Rs = SendRsParams(tcpClient, out byte[] salt, out int iterations, Rc);
-
-            data = Receive(tcpClient, buffer);
-            // get Pbkdf2 key
-            byte[] KeyPbkdf2 = CryptHelp.GetKeyPbkdf2(user.HSP, salt, iterations);
-            // Проверяем подлинность и получаем PK
-            if (!CryptHelp.TryGetOtherPK(data, Rs, KeyPbkdf2, out byte[] PK))
-            {
-                return false;
-            }
-            // send PK with hmac
-            var DH = SendPK(tcpClient, Rc, KeyPbkdf2);
-
-            // get device and app
-            data = Receive(tcpClient, buffer);
-            byte[] SK = CryptHelp.GetSharedSecret(DH, PK);
-
-            // Write SK to database
-            string[] tmp = CryptHelp.DecryptAes(data, SK).Split(split);
-            int sessionId = database.WriteSessionKey(user.Id, tmp[0], tmp[1], SK);
-
-            //Send sessionId
-            data = CryptHelp.EncryptAes(sessionId, SK);
-            tcpClient.Send(data);
             return true;
         }
         byte[] GetByteAuthCode(AuthCode authCode)
@@ -135,7 +147,7 @@ namespace ProtocolLib
             byte[] encrypt = new byte[CryptHelp.EncrytpRcSize];
             Array.Copy(data, encrypt, encrypt.Length);
             byte[] tmp = new byte[data.Length - encrypt.Length];
-            Array.Copy(data, tmp, tmp.Length);
+            Array.Copy(data, encrypt.Length,  tmp, 0, tmp.Length);
             login = CryptHelp.GetStr(tmp);
             return encrypt;
         }
