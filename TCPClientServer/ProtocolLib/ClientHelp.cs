@@ -33,7 +33,7 @@ namespace ProtocolLib
                     tcpClient.Connect(Host, Port);
                     byte[] buffer = new byte[bufferSize];
 
-                    byte[] HSP = getHSP(login, password);
+                    byte[] HSP = CryptHelp.GetHSP(login, password);
                     //send login
                     byte[] Rc = SendLogin(tcpClient, login, HSP);
 
@@ -53,7 +53,7 @@ namespace ProtocolLib
 
                     // send PK with hmac
                     var DH = SendPK(tcpClient, Rs, KeyPbkdf2);
-
+                    var pk = DH.PublicKey.ToByteArray();
                     // receive server PK with hmac
                     data = Receive(tcpClient, buffer);
                     GetAuthCode(ref data, out authCode);
@@ -96,7 +96,12 @@ namespace ProtocolLib
             byte[] timeTicks = DateHelp.GetUtcBytes(DateTime.Now);
             byte[] toEncrypt = CryptHelp.CombineArrays(Rc, timeTicks);
             byte[] encrypt = CryptHelp.EncryptAes(toEncrypt, HSP);
-            byte[] toSend = CryptHelp.CombineArrays(encrypt, loginBytes);
+
+            byte[] toSend = new byte[encrypt.Length + loginBytes.Length + 1];
+            toSend[0] = (byte)loginBytes.Length;
+            Array.Copy(loginBytes, 0, toSend, 1, loginBytes.Length);
+            Array.Copy(encrypt, 0, toSend, loginBytes.Length + 1, encrypt.Length);
+
             AddAuthCode(ref toSend, AuthCode.Login);
             tcpClient.Send(toSend);
             return Rc;
@@ -112,11 +117,6 @@ namespace ProtocolLib
             {
                 throw new ArgumentOutOfRangeException(nameof(iterations));
             }
-        }
-        
-        byte[] getHSP(string login, string password)
-        {
-            return CryptHelp.ComputeHash(password + login);
         }
        
         void SendDeviceApp(Socket tcpClient, byte[] SK)

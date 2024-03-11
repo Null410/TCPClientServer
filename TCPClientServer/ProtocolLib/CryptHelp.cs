@@ -10,7 +10,8 @@ using System.Threading.Tasks;
 
 namespace ProtocolLib
 {
-    internal static class CryptHelp
+    //internal
+    public static class CryptHelp
     {
         static readonly Encoding dataEncoding = Encoding.GetEncoding("windows-1251");
         static readonly CipherMode aesMode = CipherMode.CBC;
@@ -70,6 +71,10 @@ namespace ProtocolLib
         public static bool CompareWithHash(byte[] hash, string value)
         {
             return CompareWithHash(hash, dataEncoding.GetBytes(value));
+        }
+        public static byte[] GetHSP(string login, string password)
+        {
+            return ComputeHash(password + login);
         }
         public static byte[] ComputeHMAC(byte[] value, byte[] key)
         {

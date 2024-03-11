@@ -86,7 +86,7 @@ namespace ProtocolLib
         bool TryUserLogin(Socket tcpClient, byte[] data, byte[] buffer)
         {
             byte[] encrypt = SplitDataAndLogin(data, out string login);
-            if (!database.TryGetUser(login, out var user))
+            if (!database.TryGetUser(login, out User user))
             {
                 tcpClient.Send(GetByteAuthCode(AuthCode.UserNotFound));
                 ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Пользователь не найден");
@@ -102,12 +102,13 @@ namespace ProtocolLib
                     ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
                     return false;
                 }
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка действительна");
                 // get Rc
                 byte[] Rc = new byte[CryptHelp.AesByteKeySize];
                 Array.Copy(decrypt, Rc, Rc.Length);
                 // send Rs
                 byte[] Rs = SendRsParams(tcpClient, out byte[] salt, out int iterations, Rc);
-
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Отправил Rs");
                 data = Receive(tcpClient, buffer);
                 // get Pbkdf2 key
                 byte[] KeyPbkdf2 = CryptHelp.GetKeyPbkdf2(user.HSP, salt, iterations);
@@ -116,9 +117,11 @@ namespace ProtocolLib
                 {
                     return false;
                 }
-                // send PK with hmac
-                var DH = SendPK(tcpClient, Rc, KeyPbkdf2);
 
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Получил и проверил публичный ключ");
+                // send PK with hmac
+                var DH = SendPK(tcpClient, Rc, KeyPbkdf2, true);
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Отправил свой публичный ключ");
                 // get device and app
                 data = Receive(tcpClient, buffer);
                 byte[] SK = CryptHelp.GetSharedSecret(DH, PK);
@@ -144,11 +147,13 @@ namespace ProtocolLib
         }
         byte[] SplitDataAndLogin(byte[] data, out string login)
         {
-            byte[] encrypt = new byte[CryptHelp.EncrytpRcSize];
-            Array.Copy(data, encrypt, encrypt.Length);
-            byte[] tmp = new byte[data.Length - encrypt.Length];
-            Array.Copy(data, encrypt.Length,  tmp, 0, tmp.Length);
+            int loginLen = (int)data[0];
+            byte[] tmp = new byte[loginLen];
+            Array.Copy(data, 1, tmp, 0, tmp.Length);
             login = CryptHelp.GetStr(tmp);
+
+            byte[] encrypt = new byte[data.Length - loginLen - 1];
+            Array.Copy(data, loginLen + 1, encrypt, 0, encrypt.Length);
             return encrypt;
         }
         bool CheckTimestamp(byte[] data)

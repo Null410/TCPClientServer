@@ -22,11 +22,15 @@ namespace ProtocolLib
         protected byte[] Receive(Socket tcpClient, byte[] buffer)
         {
             int count = tcpClient.Receive(buffer);
+            if (count == 0)
+            {
+                throw new Exception("Данные не получены!");
+            }
             byte[] bytesRead = new byte[count];
             Array.Copy(buffer, bytesRead, bytesRead.Length);
             return bytesRead;
         }
-        protected ECDiffieHellmanCng SendPK(Socket tcpSocket, byte[] R, byte[] KeyPbkdf2)
+        protected ECDiffieHellmanCng SendPK(Socket tcpSocket, byte[] R, byte[] KeyPbkdf2, bool addAuthCode = false)
         {
             ECDiffieHellmanCng DH = CryptHelp.GetDH();
             byte[] PK = DH.PublicKey.ToByteArray();
@@ -35,6 +39,10 @@ namespace ProtocolLib
             byte[] hmac = CryptHelp.ComputeHMAC(toHmac, KeyPbkdf2);
             //send PK
             byte[] toSend = CryptHelp.CombineArrays(PK, hmac);
+            if (addAuthCode)
+            {
+                AddAuthCode(ref toSend, AuthCode.Success);
+            }
             tcpSocket.Send(toSend);
             return DH;
         }

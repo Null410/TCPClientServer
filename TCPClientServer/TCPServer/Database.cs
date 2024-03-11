@@ -16,10 +16,7 @@ namespace TCPServer
         }
         public bool TryGetUser(string login, out User user)
         {
-            using (SHA256 sha256 = SHA256.Create())
-            {
-                user = new User(1, login, sha256.ComputeHash(Encoding.GetEncoding("windows-1251").GetBytes(login + login)));
-            }
+            user = new User(1, login, CryptHelp.GetHSP(login, login));
             return true;
         }
         public int WriteSessionKey(int userId, string device, string app, byte[] key)
