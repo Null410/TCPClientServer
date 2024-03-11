@@ -10,7 +10,7 @@ namespace ProtocolLib
     {
         void Connect();
         bool TryGetUser(string login, out User user);
-        bool TryWriteSessionKey(int userId, string device, string app, byte[] key);
+        int WriteSessionKey(int userId, string device, string app, byte[] key);
         void Disconnect();
     }
 }

@@ -12,11 +12,12 @@ namespace ProtocolLib
     public class ClientHelp: CSHelp
     {
         public string Device { get; private set; }
-        /////???????????????????????????????????????????????
         public string App { get; private set; }
+        public string Host { get; protected set; }
         public ClientHelp(string host, int port, string device, string app,
-            int receiveTimeout = 15000): base(host, port, receiveTimeout)
+            int receiveTimeout = 15000): base(port, receiveTimeout)
         {
+            Host = host;
             Device = device;
             App = app;
         }
@@ -30,7 +31,7 @@ namespace ProtocolLib
                 try
                 {
                     tcpClient.Connect(Host, Port);
-                    byte[] buffer = new byte[byfferSize];
+                    byte[] buffer = new byte[bufferSize];
 
                     byte[] HSP = getHSP(login, password);
                     //send login
@@ -90,7 +91,7 @@ namespace ProtocolLib
         byte[] SendLogin(Socket tcpClient, string login, byte[] HSP)
         {
             byte[] loginBytes = CryptHelp.GetBytes(login);
-            CryptHelp.FillRandom(out byte[] Rc);
+            CryptHelp.GetRandomBytes(out byte[] Rc);
             // временная метка (UTC)
             byte[] timeTicks = DateHelp.GetUtcBytes(DateTime.Now);
             byte[] toEncrypt = CryptHelp.CombineArrays(Rc, timeTicks);
@@ -120,7 +121,7 @@ namespace ProtocolLib
        
         void SendDeviceApp(Socket tcpClient, byte[] SK)
         {
-            string tmp = Device + App;
+            string tmp = Device + split + App;
             byte[] toSend = CryptHelp.EncryptAes(tmp, SK);
             tcpClient.Send(toSend);
         }

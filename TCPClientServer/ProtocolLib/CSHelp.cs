@@ -10,13 +10,12 @@ namespace ProtocolLib
 {
     public abstract class CSHelp
     {
-        protected readonly int byfferSize = 1024;
+        protected readonly int bufferSize = 1024;
         protected readonly int receiveTimeout;
-        public string Host { get; protected set; }
+        protected readonly char split = ':';
         public int Port { get; protected set; }
-        protected CSHelp(string host, int port, int receiveTimeout)
+        protected CSHelp(int port, int receiveTimeout)
         {
-            Host = host;
             Port = port;
             this.receiveTimeout = receiveTimeout;
         }
@@ -46,7 +45,7 @@ namespace ProtocolLib
         }
         protected void GetAuthCode(ref byte[] data, out AuthCode authCode)
         {
-            if (data.Length <= 1)
+            if (data.Length < 1)
             {
                 authCode = AuthCode.ServerWrongData;
                 return;
@@ -59,15 +58,24 @@ namespace ProtocolLib
         protected void AddAuthCode(ref byte[] data, AuthCode authCode)
         {
             byte code = (byte)authCode;
-            if (data.Length == 0)
-            {
-                data = new byte[] { code };
-                return;
-            }
             byte[] tmp = new byte[data.Length + 1];
             tmp[0] = code;
             Array.Copy(data, 0, tmp, 1, data.Length);
             data = tmp;
+        }
+        public static string LoginCode(AuthCode authCode)
+        {
+            switch (authCode)
+            {
+                case AuthCode.Success:
+                    return "Пользователь аутентфицирован!";
+                case AuthCode.UserNotFound:
+                    return "Пользователь не найден!";
+                case AuthCode.UserNotAuthenticated:
+                    return "Пользователь не аутентфицирован!";
+                default:
+                    return "Что-то пошло не так!";
+            }
         }
     }
     public enum AuthCode
@@ -77,8 +85,8 @@ namespace ProtocolLib
         Success,
         UserFound,
         UserNotFound,
-        UserWrongData,
         UserNotAuthenticated,
+        UserWrongData,
         ServerWrongData,
         ServerNotAuthenticated
     }

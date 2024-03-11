@@ -1,16 +1,177 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Sockets;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using System.Security.Cryptography;
 
 namespace ProtocolLib
 {
     public class ServerHelp : CSHelp
     {
         IDatabase database;
-        public ServerHelp(string host, int port, IDatabase database, int receiveTimeout = 15000) : base(host, port, receiveTimeout)
+        Socket tcpListener;
+        ConsoleWrite consoleWrite;
+        public delegate void ConsoleWrite(string value);
+        public ServerHelp(int port, IDatabase database, int receiveTimeout = 15000, ConsoleWrite consoleWrite = null) : base(port, receiveTimeout)
         {
+            this.database = database;
+            //consoleWrite = (string value) => {};
+            this.consoleWrite = consoleWrite == null ? Console.WriteLine : consoleWrite;
+        }
+        public void Start()
+        {
+            Stop();
+            try
+            {
+                using (tcpListener = getSocket())
+                {
+
+                    tcpListener.Bind(new IPEndPoint(IPAddress.Any, Port));
+                    tcpListener.Listen((int)SocketOptionName.MaxConnections);
+                    consoleWrite("Сервер запущен. Ожидание подключений... ");
+
+                    while (true)
+                    {
+                        var tcpClient = tcpListener.Accept();
+                        _ = Task.Run(() => ProcessUser(tcpClient));
+                        // new Thread(async ()=> await ProcessUser(tcpClient)).Start();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Stop();
+                throw ex;
+            }
+        }
+        void ConsoleWriteEndPoint(EndPoint remoteEndPoint, string message)
+        {
+            consoleWrite($"{remoteEndPoint}: {message}");
+        }
+        void ProcessUser(Socket tcpClient)
+        {
+            var remoteEndPoint = tcpClient.RemoteEndPoint;
+            consoleWrite($"Клиент: {remoteEndPoint}");
+            byte[] buffer = new byte[bufferSize];
+            try
+            {
+                byte[] data = Receive(tcpClient, buffer);
+                GetAuthCode(ref data, out AuthCode authCode);
+                switch(authCode)
+                {
+                    case AuthCode.Login:
+                        ConsoleWriteEndPoint(remoteEndPoint, TryUserLogin(tcpClient, data, buffer) ? "Аутентифицирован!" : "Не аутентифицирован!");
+                        break;
+                    case AuthCode.Request:
+                        break;
+                    default:
+                        break;
+                }
+            }
+            catch (SocketException ex)
+            {
+                ConsoleWriteEndPoint(remoteEndPoint, "Время вышло! " + ex.Message);
+            }
+            catch (Exception ex)
+            {
+                ConsoleWriteEndPoint(remoteEndPoint, ex.Message);
+            }
+            tcpClient.Shutdown(SocketShutdown.Both);
+            tcpClient.Close();
+        }
+        bool TryUserLogin(Socket tcpClient, byte[] data, byte[] buffer)
+        {
+            byte[] encrypt = SplitDataAndLogin(data, out string login);
+            if (!database.TryGetUser(login, out var user))
+            {
+                tcpClient.Send(GetByteAuthCode(AuthCode.UserNotFound));
+            };
+            // Rc + временная метка
+            byte[] decrypt = CryptHelp.DecryptAesToBytes(encrypt, user.HSP);
+            if (!CheckTimestamp(decrypt))
+            {
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка не действительна");
+                return false;
+            }
+            // get Rc
+            byte[] Rc = new byte[CryptHelp.AesByteKeySize];
+            Array.Copy(decrypt, Rc, Rc.Length);
+            // send Rs
+            byte[] Rs = SendRsParams(tcpClient, out byte[] salt, out int iterations, Rc);
+
+            data = Receive(tcpClient, buffer);
+            // get Pbkdf2 key
+            byte[] KeyPbkdf2 = CryptHelp.GetKeyPbkdf2(user.HSP, salt, iterations);
+            // Проверяем подлинность и получаем PK
+            if (!CryptHelp.TryGetOtherPK(data, Rs, KeyPbkdf2, out byte[] PK))
+            {
+                return false;
+            }
+            // send PK with hmac
+            var DH = SendPK(tcpClient, Rc, KeyPbkdf2);
+
+            // get device and app
+            data = Receive(tcpClient, buffer);
+            byte[] SK = CryptHelp.GetSharedSecret(DH, PK);
+
+            // Write SK to database
+            string[] tmp = CryptHelp.DecryptAes(data, SK).Split(split);
+            int sessionId = database.WriteSessionKey(user.Id, tmp[0], tmp[1], SK);
+
+            //Send sessionId
+            data = CryptHelp.EncryptAes(sessionId, SK);
+            tcpClient.Send(data);
+            return true;
+        }
+        byte[] GetByteAuthCode(AuthCode authCode)
+        {
+            return new byte[] { (byte)authCode };
+        }
+        byte[] SplitDataAndLogin(byte[] data, out string login)
+        {
+            byte[] encrypt = new byte[CryptHelp.EncrytpRcSize];
+            Array.Copy(data, encrypt, encrypt.Length);
+            byte[] tmp = new byte[data.Length - encrypt.Length];
+            Array.Copy(data, tmp, tmp.Length);
+            login = CryptHelp.GetStr(tmp);
+            return encrypt;
+        }
+        bool CheckTimestamp(byte[] data)
+        {
+            byte[] dateBytes = new byte[data.Length - CryptHelp.AesByteKeySize];
+            Array.Copy(data, CryptHelp.AesByteKeySize, dateBytes, 0, dateBytes.Length);
+            if (!DateHelp.TryGetDateFromBytes(dateBytes, out DateTime date))
+            {
+                return false;
+            }
+            return DateHelp.CompareTime(date, DateTime.Now);
+        }
+        byte[] SendRsParams(Socket tcpClient, out byte[] salt, out int iterations, byte[] Rc)
+        {
+            CryptHelp.GetRandomBytes(out salt);
+            iterations = CryptHelp.GetRandIterations();
+            byte[] Rs = CryptHelp.CombineArrays(salt, BitConverter.GetBytes(iterations));
+            byte[] toSend = CryptHelp.EncryptAes(Rs, key: Rc);
+            AddAuthCode(ref toSend, AuthCode.UserFound);
+            tcpClient.Send(toSend);
+            return Rs;
+        }
+        void DbWriteDeviseApp(byte[] data, byte[] SK, int userId)
+        {
+            string[] tmp = CryptHelp.DecryptAes(data, SK).Split(split);
+            database.WriteSessionKey(userId, tmp[0], tmp[1], SK);
+        }
+        public void Stop()
+        {
+            if (tcpListener != null)
+            {
+                tcpListener.Shutdown(SocketShutdown.Both);
+                tcpListener.Close();
+            }
+            database?.Disconnect();
         }
     }
 }

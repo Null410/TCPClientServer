@@ -12,9 +12,13 @@ namespace ProtocolLib
         readonly static double epsSeconds = new TimeSpan(0, 1, 0).TotalSeconds;
         /*readonly static string dateFormat = "yyyyMMddHHmmss";
         public readonly static int dateSize = dateFormat.Length;*/
-        public static bool CompareTime(DateTime date, DateTime currentDate)
+        public static bool CompareTime(DateTime utcDate, DateTime currentDate, bool isCurrentUtc = false)
         {
-            return Math.Abs(currentDate.Subtract(GetUniversalDateTime(date)).TotalSeconds) <= epsSeconds;
+            if (!isCurrentUtc)
+            {
+                currentDate = GetUniversalDateTime(currentDate);
+            }
+            return Math.Abs(currentDate.Subtract(utcDate).TotalSeconds) <= epsSeconds;
         }
         public static DateTime GetUniversalDateTime(DateTime date)
         {

@@ -19,15 +19,22 @@ namespace ProtocolLib
         static readonly int aesByteBlockSize = aesBlockSize / 8;
         static readonly int aesKeySize = 256;
         public static readonly int AesByteKeySize = aesKeySize / 8;
-        public static readonly int IterationsMin = 10000;
+        public static readonly int IterationsMin = 10_000;
+        static readonly int IterationsMax = 100_000;
+        public static readonly int EncrytpRcSize = aesByteBlockSize * 2 + AesByteKeySize;
         static readonly int publicKeyByteSize = 72;
-        public static void FillRandom(out byte[] bytes)
+        public static void GetRandomBytes(out byte[] bytes)
         {
             bytes = new byte[AesByteKeySize];
             using (var rngCsp = new RNGCryptoServiceProvider())
             {
                 rngCsp.GetBytes(bytes);
             }
+        }
+        public static int GetRandIterations()
+        {
+            Random rnd = new Random();
+            return rnd.Next(IterationsMin, IterationsMax + 1);
         }
         public static byte[] GetBytes(string str)
         {
@@ -150,7 +157,7 @@ namespace ProtocolLib
             return encoding.GetBytes(DecryptAes(value, key, IV));
         }*/
 
-        static string DecryptAes(byte[] bytes, byte[] key)
+        public static string DecryptAes(byte[] bytes, byte[] key)
         {
             byte[] IV = new byte[aesByteBlockSize];
             byte[] value = new byte[bytes.Length - IV.Length];
@@ -177,13 +184,14 @@ namespace ProtocolLib
         {
             PK = new byte[CryptHelp.publicKeyByteSize];
             Array.Copy(date, PK, PK.Length);
-            // то, что должно получится
+            
             byte[] toHmac = CombineArrays(PK, R);
-            var hmac = CryptHelp.ComputeHMAC(toHmac, KeyPbkdf2);
-            // что прислал сервер
-            byte[] sHmac = new byte[hmac.Length];
+            // ожидаемый hmac
+            var expectedHmac = CryptHelp.ComputeHMAC(toHmac, KeyPbkdf2);
+            // что прислал
+            byte[] sHmac = new byte[expectedHmac.Length];
             Array.Copy(date, PK.Length, sHmac, 0, sHmac.Length);
-            return hmac.SequenceEqual(sHmac);
+            return expectedHmac.SequenceEqual(sHmac);
         }
         public static ECDiffieHellmanCng GetDH()
         {

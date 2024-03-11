@@ -96,7 +96,7 @@ namespace TCPServer
             {
                 try
                 {
-                    //pk
+                    /*//pk
                     var count = tcpClient.Receive(buffer);
                     if (count == 0)
                     {
@@ -119,7 +119,7 @@ namespace TCPServer
                     Array.Copy(buffer, bytesRead, bytesRead.Length);
                     WriteBytes("Общий ключ", sharedSecret1);
                     tcpClient.Send(sharedSecret1);
-                    Console.WriteLine(sharedSecret1.SequenceEqual(bytesRead));
+                    Console.WriteLine(sharedSecret1.SequenceEqual(bytesRead));*/
 
                 }
                 catch (SocketException ex)
