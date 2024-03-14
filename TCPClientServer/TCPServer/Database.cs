@@ -6,6 +6,7 @@ namespace TCPServer
 {
     internal class Database : IDatabase
     {
+        readonly string dateFormat = "yyyy-MM-dd HH:mm:ss";
         protected SqlConnection connection;
         string dbFileName;
         public Database(string fileName)
@@ -30,24 +31,67 @@ namespace TCPServer
         }
         public bool TryGetUser(string login, out User user)
         {
-            user = new User(1, login, ServerHelp.GetHSP(login, login));
+            var sql = "SELECT id, HSP FROM users WHERE login=@login";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@login", login);
+            using (var reader = cmd.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    int id = reader.GetInt32(0);
+                    byte[] HSP = reader.GetSqlBinary(1).Value;
+                    user = new User(id, HSP);
+                }
+                else
+                {
+                    user = null;
+                    return false;
+                }
+            }
             return true;
         }
-        public int WriteSessionKey(int userId, string device, string app, byte[] key)
+        public int WriteSessionKey(int userId, DateTime dateUtc, string device, string app, byte[] key)
         {
+            var sql = "INSERT INTO sessions(user_id, date, key, device, app)" +
+                " OUTPUT Inserted.id" +
+                " VALUES(@userId, @date, @key, @device, @app)";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@userId", userId);
+            cmd.Parameters.AddWithValue("@date", DateToString(dateUtc));
+            cmd.Parameters.AddWithValue("@key", key);
+            cmd.Parameters.AddWithValue("@device", device);
+            cmd.Parameters.AddWithValue("@app", app);
             return 1;
+        }
+        string DateToString(DateTime date)
+        {
+            return date.ToString(dateFormat);
         }
         public bool TryAddUser(string login, byte[] HSP)
         {
-            return false;
-        } 
+            var sql = "SELECT COUNT(1) FROM users WHERE login=@login";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@login", login);
+            if ((int)cmd.ExecuteScalar() != 0)
+            {
+                return false;
+            }
+            return AddUser(login, HSP);
+        }
+        bool AddUser(string login, byte[] HSP)
+        {
+            var sql = "INSERT INTO users (login, HSP) VALUES (@login, @HSP)";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@login", login);
+            cmd.Parameters.AddWithValue("@HSP", HSP);
+            return cmd.ExecuteNonQuery() > 0;
+        }
         public void Disconnect()
         {
             if (connection is null) return;
             if (connection.State != System.Data.ConnectionState.Closed)
                 connection.Close();
             connection = null;
-            //instance = null;
         }
     }
 }

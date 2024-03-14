@@ -143,13 +143,14 @@ namespace ProtocolLib
 
                 // Write SK to database
                 string[] tmp = CryptHelp.DecryptAes(data, SK).Split(split);
-                int sessionId = database.WriteSessionKey(user.Id, tmp[0], tmp[1], SK);
+                int sessionId = database.WriteSessionKey(user.Id, DateHelp.GetUniversalDateTime(DateTime.Now),
+                    tmp[0], tmp[1], SK);
 
                 //Send sessionId
                 data = CryptHelp.EncryptAes(sessionId, SK);
                 tcpClient.Send(data);
             }
-            catch(CryptographicException ex)
+            catch(CryptographicException)
             {
                 tcpClient.Send(GetByteAuthCode(AuthCode.UserNotAuthenticated));
                 //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, ex.Message);
@@ -192,15 +193,19 @@ namespace ProtocolLib
             tcpClient.Send(toSend);
             return Rs;
         }
-        void DbWriteDeviseApp(byte[] data, byte[] SK, int userId)
+        /*void DbWriteDeviseApp(byte[] data, byte[] SK, int userId)
         {
             string[] tmp = CryptHelp.DecryptAes(data, SK).Split(split);
             database.WriteSessionKey(userId, tmp[0], tmp[1], SK);
-        }
+        }*/
 
-        void UserReg(Socket tcpClient, byte[] data, byte[] buffer)
+        void AddUser(Socket tcpClient, byte[] data, byte[] buffer)
         {
 
+        }
+        bool AddUser(string login, string password)
+        {
+            return database.TryAddUser(login, CryptHelp.GetHSP(login, password));
         }
         public void Stop()
         {
@@ -211,10 +216,6 @@ namespace ProtocolLib
                 tcpListener.Close();
             }
             database?.Disconnect();
-        }
-        public static byte[] GetHSP(string login, string password)
-        {
-            return CryptHelp.GetHSP(login, password);
         }
     }
 }

@@ -27,7 +27,7 @@ namespace ProtocolLib
         /// <param name="app">Приложение</param>
         /// <param name="key">Ключ</param>
         /// <returns>Идентификатор сессии</returns>
-        int WriteSessionKey(int userId, string device, string app, byte[] key);
+        int WriteSessionKey(int userId, DateTime dateUtc, string device, string app, byte[] key);
         /// <summary>
         /// Попытка добавление пользователя (регистрация)
         /// </summary>

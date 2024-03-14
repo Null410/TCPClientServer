@@ -15,8 +15,8 @@ namespace TCPServer
         }
         public bool TryGetUser(string login, out User user)
         {
-            user = new User(1, login, ServerHelp.GetHSP(login, login));
-            return true;
+            user = null; // new User(1, login, ServerHelp.GetHSP(login, login));
+            return false;
         }
         public int WriteSessionKey(int userId, string device, string app, byte[] key)
         {
