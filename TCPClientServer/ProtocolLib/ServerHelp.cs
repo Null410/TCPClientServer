@@ -6,6 +6,7 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
+using System.Threading;
 
 namespace ProtocolLib
 {
@@ -15,7 +16,7 @@ namespace ProtocolLib
         Socket tcpListener;
         ConsoleWrite consoleWrite;
         public delegate void ConsoleWrite(string value);
-        public ServerHelp(int port, IDatabase database, int receiveTimeout = 15000, ConsoleWrite consoleWrite = null) : base(port, receiveTimeout)
+        public ServerHelp(string host, int port, IDatabase database, int receiveTimeout = 15000, ConsoleWrite consoleWrite = null) : base(host, port, receiveTimeout)
         {
             this.database = database;
             //consoleWrite = (string value) => {};
@@ -23,28 +24,35 @@ namespace ProtocolLib
         }
         public void Start()
         {
-            Stop();
             try
             {
+                consoleWrite("Подключение к БД... ");
+                database.Connect();
                 using (tcpListener = getSocket())
                 {
 
-                    tcpListener.Bind(new IPEndPoint(IPAddress.Any, Port));
+                    tcpListener.Bind(new IPEndPoint(IPAddress.Parse(Host), Port));
                     tcpListener.Listen((int)SocketOptionName.MaxConnections);
-                    consoleWrite("Сервер запущен. Ожидание подключений... ");
-
+                    consoleWrite($"Сервер запущен [{tcpListener.LocalEndPoint}]");
                     while (true)
                     {
                         var tcpClient = tcpListener.Accept();
                         _ = Task.Run(() => ProcessUser(tcpClient));
-                        // new Thread(async ()=> await ProcessUser(tcpClient)).Start();
                     }
                 }
+            }
+            catch (SocketException ex)
+            {
+                if ((ex.SocketErrorCode == SocketError.Interrupted))
+                {
+                    //consoleWrite("Сокет заблокирован...");
+                    return;
+                }
+                throw ex;
             }
             catch (Exception ex)
             {
                 Stop();
-                consoleWrite(ex.Message);
                 throw ex;
             }
         }
@@ -55,7 +63,6 @@ namespace ProtocolLib
         void ProcessUser(Socket tcpClient)
         {
             var remoteEndPoint = tcpClient.RemoteEndPoint;
-            consoleWrite($"Клиент: {remoteEndPoint}");
             byte[] buffer = new byte[bufferSize];
             try
             {
@@ -64,9 +71,11 @@ namespace ProtocolLib
                 switch(authCode)
                 {
                     case AuthCode.Login:
+                        consoleWrite($"Запрос аутентификации. Клиент: {remoteEndPoint}");
                         ConsoleWriteEndPoint(remoteEndPoint, TryUserLogin(tcpClient, data, buffer) ? "Аутентифицирован!" : "Не аутентифицирован!");
                         break;
                     case AuthCode.Request:
+                        consoleWrite($"Запрос. Клиент: {remoteEndPoint}");
                         break;
                     default:
                         break;
@@ -92,7 +101,7 @@ namespace ProtocolLib
                 ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Пользователь не найден");
                 return false;
             };
-            ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Пользователь найден");
+            //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Пользователь найден");
             try
             {
                 // Rc + временная метка            
@@ -102,13 +111,13 @@ namespace ProtocolLib
                     ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
                     return false;
                 }
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка действительна");
+                //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка действительна");
                 // get Rc
                 byte[] Rc = new byte[CryptHelp.AesByteKeySize];
                 Array.Copy(decrypt, Rc, Rc.Length);
                 // send Rs
                 byte[] Rs = SendRsParams(tcpClient, out byte[] salt, out int iterations, Rc);
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Отправил Rs");
+                //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Отправил Rs пользователю");
                 data = Receive(tcpClient, buffer);
                 // get Pbkdf2 key
                 byte[] KeyPbkdf2 = CryptHelp.GetKeyPbkdf2(user.HSP, salt, iterations);
@@ -118,10 +127,10 @@ namespace ProtocolLib
                     return false;
                 }
 
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Получил и проверил публичный ключ");
+                //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Получилпубличный ключ пользователя и проверил HMAC");
                 // send PK with hmac
                 var DH = SendPK(tcpClient, Rc, KeyPbkdf2, true);
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Отправил свой публичный ключ");
+                //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Отправил свой публичный ключ");
                 // get device and app
                 data = Receive(tcpClient, buffer);
                 byte[] SK = CryptHelp.GetSharedSecret(DH, PK);
@@ -136,7 +145,8 @@ namespace ProtocolLib
             }
             catch(CryptographicException ex)
             {
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, ex.Message);
+                tcpClient.Send(GetByteAuthCode(AuthCode.UserNotAuthenticated));
+                //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, ex.Message);
                 return false;
             }
             return true;
@@ -183,9 +193,10 @@ namespace ProtocolLib
         }
         public void Stop()
         {
+            consoleWrite("Сервер остановлен...");
             if (tcpListener != null)
             {
-                tcpListener.Shutdown(SocketShutdown.Both);
+                //tcpListener.Shutdown(SocketShutdown.Both);
                 tcpListener.Close();
             }
             database?.Disconnect();

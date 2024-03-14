@@ -13,11 +13,9 @@ namespace ProtocolLib
     {
         public string Device { get; private set; }
         public string App { get; private set; }
-        public string Host { get; protected set; }
         public ClientHelp(string host, int port, string device, string app,
-            int receiveTimeout = 15000): base(port, receiveTimeout)
+            int receiveTimeout = 15000): base(host, port, receiveTimeout)
         {
-            Host = host;
             Device = device;
             App = app;
         }
@@ -72,6 +70,10 @@ namespace ProtocolLib
                     // get session id
                     data = Receive(tcpClient, buffer);
                     sessionId = CryptHelp.DecryptAesToInt(data, SK);
+                }
+                catch (CryptographicException)
+                {
+                    authCode = AuthCode.ServerWrongData;
                 }
                 catch (ArgumentOutOfRangeException) 
                 {

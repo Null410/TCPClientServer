@@ -13,9 +13,11 @@ namespace ProtocolLib
         protected readonly int bufferSize = 1024;
         protected readonly int receiveTimeout;
         protected readonly char split = ':';
+        public string Host { get; protected set; }
         public int Port { get; protected set; }
-        protected CSHelp(int port, int receiveTimeout)
+        protected CSHelp(string host, int port, int receiveTimeout)
         {
+            Host = host;
             Port = port;
             this.receiveTimeout = receiveTimeout;
         }
@@ -71,7 +73,7 @@ namespace ProtocolLib
             Array.Copy(data, 0, tmp, 1, data.Length);
             data = tmp;
         }
-        public static string LoginCode(AuthCode authCode)
+        /*public static string LoginCode(AuthCode authCode)
         {
             switch (authCode)
             {
@@ -84,7 +86,7 @@ namespace ProtocolLib
                 default:
                     return "Что-то пошло не так!";
             }
-        }
+        }*/
     }
     public enum AuthCode
     {

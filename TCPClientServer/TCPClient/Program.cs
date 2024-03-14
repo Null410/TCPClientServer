@@ -24,13 +24,25 @@ namespace TCPClient
         }
         static void Main(string[] args)
         {
-            Console.ReadLine();
-            Parallel.For(0, 10, TryLogin);
-            Console.ReadKey();
+            int count = 0;
+            do
+            {
+                Console.WriteLine("Число аутентификаций: ");
+            } while (!int.TryParse(Console.ReadLine(), out count));
+            
+            do
+            {
+                /*for(int i = 0; i < count; ++i)
+                {
+                    TryLogin(i);
+                    Thread.Sleep(1000);
+                }*/
+                Parallel.For(0, count, TryLogin);
+            } while (Console.ReadKey(false).Key != ConsoleKey.Escape);
         }
         static void TryLogin(int n)
         {
-            ClientHelp client = new ClientHelp("127.0.0.1", 8888, "device", "app", 360_000);
+            ClientHelp client = new ClientHelp("127.0.0.1", 8888, "device", "app", 15000);
             string value = "user";
             try
             {
