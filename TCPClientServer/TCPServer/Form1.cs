@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -23,7 +24,7 @@ namespace TCPServer
         {
             InitializeComponent();
             wlDelegate = new writeLogDelegate(WriteLogWithTime);
-            server = new ServerHelp("127.0.0.1", 8888, new Database(), 15000, WriteLog);
+            server = new ServerHelp("127.0.0.1", 8888, new Database(GetDatabasePath()), 15000, WriteLog);
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -82,6 +83,11 @@ namespace TCPServer
         private void button1_EnabledChanged(object sender, EventArgs e)
         {
             button2.Enabled = !button1.Enabled;
+        }
+        string GetDatabasePath(string dbName = "ServerDB.mdf")
+        {
+            string dirName = Path.GetDirectoryName(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
+            return Path.Combine(Directory.GetParent(dirName).FullName, dbName);
         }
     }
 }

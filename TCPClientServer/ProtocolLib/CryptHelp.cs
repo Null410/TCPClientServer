@@ -10,8 +10,7 @@ using System.Threading.Tasks;
 
 namespace ProtocolLib
 {
-    //internal
-    public static class CryptHelp
+    internal static class CryptHelp
     {
         static readonly Encoding dataEncoding = Encoding.GetEncoding("windows-1251");
         static readonly CipherMode aesMode = CipherMode.CBC;

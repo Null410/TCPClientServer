@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Threading;
+using System.Net.Http;
 
 namespace ProtocolLib
 {
@@ -75,7 +76,11 @@ namespace ProtocolLib
                         ConsoleWriteEndPoint(remoteEndPoint, TryUserLogin(tcpClient, data, buffer) ? "Аутентифицирован!" : "Не аутентифицирован!");
                         break;
                     case AuthCode.Request:
-                        consoleWrite($"Запрос. Клиент: {remoteEndPoint}");
+                        consoleWrite($"Запрос данных. Клиент: {remoteEndPoint}");
+                        break;
+                    case AuthCode.Register:
+                        consoleWrite($"запрос на регистрацию. Клиент: {remoteEndPoint}");
+                        
                         break;
                     default:
                         break;
@@ -131,6 +136,7 @@ namespace ProtocolLib
                 // send PK with hmac
                 var DH = SendPK(tcpClient, Rc, KeyPbkdf2, true);
                 //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Отправил свой публичный ключ");
+                
                 // get device and app
                 data = Receive(tcpClient, buffer);
                 byte[] SK = CryptHelp.GetSharedSecret(DH, PK);
@@ -191,6 +197,11 @@ namespace ProtocolLib
             string[] tmp = CryptHelp.DecryptAes(data, SK).Split(split);
             database.WriteSessionKey(userId, tmp[0], tmp[1], SK);
         }
+
+        void UserReg(Socket tcpClient, byte[] data, byte[] buffer)
+        {
+
+        }
         public void Stop()
         {
             consoleWrite("Сервер остановлен...");
@@ -200,6 +211,10 @@ namespace ProtocolLib
                 tcpListener.Close();
             }
             database?.Disconnect();
+        }
+        public static byte[] GetHSP(string login, string password)
+        {
+            return CryptHelp.GetHSP(login, password);
         }
     }
 }

@@ -17,7 +17,7 @@ namespace TCPServer
         {
             try
             {
-                ServerHelp server = new ServerHelp(8888, new Database(), 360_000);
+                ServerHelp server = new ServerHelp("127.0.0.1", 8888, new Database(), 360_000);
                 server.Start();
             }
             catch (Exception ex)
