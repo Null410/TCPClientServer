@@ -22,9 +22,12 @@ namespace TCPClient
             }
             Console.WriteLine();
         }
+        static string value = "user";
         static void Main(string[] args)
         {
             int count = 0;
+            Console.WriteLine("Значение: ");
+            value = Console.ReadLine();
             do
             {
                 Console.WriteLine("Число аутентификаций: ");
@@ -43,7 +46,7 @@ namespace TCPClient
         static void TryLogin(int n)
         {
             ClientHelp client = new ClientHelp("127.0.0.1", 8888, "device", "app", 15000);
-            string value = "user";
+           
             try
             {
                 var date = DateTime.Now;

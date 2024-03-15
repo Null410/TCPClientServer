@@ -1,0 +1,165 @@
+﻿using ProtocolLib;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace TCPServer
+{
+    public partial class UsersForm : Form
+    {
+        public delegate void onClosedDelegate();
+        onClosedDelegate onClosed;
+        DBHelper dbHelper;
+        int selectedUserId;
+        public UsersForm(DBHelper db, onClosedDelegate onClosed)
+        {
+            InitializeComponent();
+            this.onClosed = onClosed;
+            dbHelper = db;
+            if (!dbHelper.IsConnected())
+            {
+                dbHelper.Connect();
+            }
+            FillUsers();
+            ClearSelected();
+        }
+        void FillUsers()
+        {
+            try
+            {
+                var ds = dbHelper.GetUsers();
+                users_dgv.Columns.Clear();
+                users_dgv.DataSource = ds;
+                users_dgv.Columns[0].AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader;
+                users_dgv.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void checkBox1_CheckedChanged(object sender, EventArgs e)
+        {
+            add_password_tb.UseSystemPasswordChar = !checkBox1.Checked;
+        }
+
+        private void UsersForm_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            onClosed();
+        }
+
+        private void dataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+            int userId = (int)users_dgv.Rows[e.RowIndex].Cells[0].Value;
+            string login = users_dgv.Rows[e.RowIndex].Cells[1].Value.ToString();
+            SelectUser(userId, login);
+        }
+        void SelectUser(int userId, string login)
+        {
+            selectedUserId = userId;
+            login_tb.Text = login;
+            id_tb.Text = userId.ToString();
+            try
+            {
+                var ds = dbHelper.GetUserSessions(userId);
+                sessions_dgv.Columns.Clear();
+                sessions_dgv.DataSource = ds;
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            sessions_dgv.Columns[0].AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader;
+            sessions_dgv.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            tableLayoutPanel2.Enabled = true;
+            label4.Text = "Пользователь:";
+        }
+
+        private void add_user_b_Click(object sender, EventArgs e)
+        {
+            if (!GetLogin(out string login) || !GetPassword(out string password))
+            {
+                return;
+            }
+            byte[] HSP = CryptHelp.GetHSP(login, password);
+            try
+            {
+                if (!dbHelper.TryAddUser(login, HSP))
+                {
+                    MessageBox.Show("Пользователь не добавлен!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            FillUsers();
+            add_login_tb.Text = add_password_tb.Text = string.Empty;
+            MessageBox.Show("Пользователь добавлен!", "Успешно", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        bool GetLogin(out string login)
+        {
+            login = add_login_tb.Text.Trim();
+            if (login.Length == 0)
+            {
+                MessageBox.Show("Введите логин!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            return true;
+        }
+        bool GetPassword(out string password)
+        {
+            password = add_password_tb.Text.Trim();
+            if (password.Length == 0)
+            {
+                MessageBox.Show("Введите пароль!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            return true;
+        }
+
+        private void delete_user_b_Click(object sender, EventArgs e)
+        {
+            if (selectedUserId < 0)
+            {
+                return;
+            }
+            try
+            {
+                if (!dbHelper.TryDeleteUser(selectedUserId))
+                {
+                    MessageBox.Show("Пользователь не удалён!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            
+            FillUsers();
+            ClearSelected();
+            MessageBox.Show("Пользователь удалён!", "Успешно", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            
+        }
+        void ClearSelected()
+        {
+            login_tb.Text = id_tb.Text = "-";
+            selectedUserId = -1;
+            tableLayoutPanel2.Enabled = false;
+            users_dgv.ClearSelection();
+            sessions_dgv.DataSource = null;
+            label4.Text = "Пользователь не выбран";
+        }
+    }
+}

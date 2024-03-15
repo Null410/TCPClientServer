@@ -1,0 +1,52 @@
+﻿using ProtocolLib;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace TCPServer
+{
+    public class DBHelper : Database
+    {
+        public DBHelper(string fileName): base(fileName){ }
+        public DataTable GetUsers()
+        {
+            DataSet ds = new DataSet();
+            var sql = "SELECT id \"№\", login \"Логин\" FROM users ORDER BY login";
+            using (var da = new SqlDataAdapter(sql, connection))
+            {
+                da.Fill(ds);
+            }
+            return ds.Tables[0];
+        }
+        public bool IsConnected()
+        {
+            return connection != null && connection.State == ConnectionState.Open;
+        }
+        public DataTable GetUserSessions(int userId)
+        {
+            DataSet ds = new DataSet();
+            var sql = "SELECT id \"№\", add_date \"Дата (UTC)\", device \"Устройство\", app \"Приложение\"" +
+                " FROM sessions" +
+                " WHERE user_id = @user_id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@user_id", userId);
+            using (var da = new SqlDataAdapter(cmd))
+            {
+                da.Fill(ds);
+            }
+            return ds.Tables[0];
+        }
+        public bool TryDeleteUser(int userId)
+        {
+            var sql = "DELETE FROM users WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", userId);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+    }
+}

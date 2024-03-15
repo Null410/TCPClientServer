@@ -4,9 +4,9 @@ using System.Data.SqlClient;
 
 namespace TCPServer
 {
-    internal class Database : IDatabase
+    public class Database : IDatabase
     {
-        readonly string dateFormat = "yyyy-MM-dd HH:mm:ss";
+        protected readonly string dateFormat = "yyyy-MM-dd HH:mm:ss";
         protected SqlConnection connection;
         string dbFileName;
         public Database(string fileName)
@@ -57,7 +57,7 @@ namespace TCPServer
         }
         public int WriteSessionKey(int userId, DateTime dateUtc, string device, string app, byte[] key)
         {
-            var sql = "INSERT INTO sessions(user_id, date, key, device, app)" +
+            var sql = "INSERT INTO sessions(user_id, add_date, session_key, device, app)" +
                 " OUTPUT Inserted.id" +
                 " VALUES(@userId, @date, @key, @device, @app)";
             var cmd = new SqlCommand(sql, connection);
@@ -66,7 +66,7 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@key", key);
             cmd.Parameters.AddWithValue("@device", device);
             cmd.Parameters.AddWithValue("@app", app);
-            return 1;
+            return (int)cmd.ExecuteScalar();
         }
         string DateToString(DateTime date)
         {

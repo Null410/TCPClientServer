@@ -13,7 +13,7 @@ using System.Windows.Forms;
 
 namespace TCPServer
 {
-    public partial class Form1 : Form
+    public partial class MainForm : Form
     {
         delegate void writeLogDelegate(string value);
 
@@ -21,17 +21,26 @@ namespace TCPServer
         readonly int MaxLogSize = 10000;
         int logSleep;
         ServerHelp server;
-        public Form1()
+        UsersForm usersForm;
+        DBHelper dbHelper;
+        public MainForm()
         {
             InitializeComponent();
             wlDelegate = new writeLogDelegate(WriteLogWithTime);
             logSleep = 300;
-            server = new ServerHelp("127.0.0.1", 8888, new Database(GetDatabasePath()), 15000, WriteLog);
+            usersForm = null;
+            dbHelper = new DBHelper(GetDatabasePath());
+            server = new ServerHelp("127.0.0.1", 8888, (Database)dbHelper, 15000, WriteLog);
+        }
+        void MenuItemEnabled(bool enabled)
+        {
+            button1.Enabled = settings_tsmi.Enabled = enabled;
+            button2.Enabled = !enabled;
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
-            button1.Enabled = false;
+            MenuItemEnabled(false);
             StartServer();
         }
         async void StartServer()
@@ -46,10 +55,10 @@ namespace TCPServer
                 {
                     WriteLog(ex.Message);
                     server.Stop();
-                    button1.Enabled = true;
+                    MenuItemEnabled(true);
                 }
             });
-            button1.Enabled = true;
+            MenuItemEnabled(true);
         }
         void WriteLog(string value)
         {
@@ -78,20 +87,45 @@ namespace TCPServer
         {
             richTextBox1.Text = richTextBox1.Text.Remove(0, count);
         }
+        string GetDatabasePath(string dbName = "ServerDB.mdf")
+        {
+            string dirName = Path.GetDirectoryName(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
+            return Path.Combine(Directory.GetParent(dirName).FullName, dbName);
+        }
 
         private void button2_Click(object sender, EventArgs e)
         {
             server.Stop();
         }
 
-        private void button1_EnabledChanged(object sender, EventArgs e)
+        private void users_tsmi_Click(object sender, EventArgs e)
         {
-            button2.Enabled = !button1.Enabled;
+           if (usersForm != null)
+            {
+                usersForm.Focus();
+                return;
+            }
+            usersForm = new UsersForm(dbHelper, UserFormClose);
+            usersForm.Show();
         }
-        string GetDatabasePath(string dbName = "ServerDB.mdf")
+        void UserFormClose()
         {
-            string dirName = Path.GetDirectoryName(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
-            return Path.Combine(Directory.GetParent(dirName).FullName, dbName);
+            usersForm = null;
+            // если сервер не запущен
+            if (button1.Enabled)
+            {
+                dbHelper.Disconnect();
+            }
+        }
+
+        private void settings_tsmi_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            richTextBox1.Text = string.Empty;
         }
     }
 }

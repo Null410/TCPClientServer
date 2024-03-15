@@ -76,7 +76,7 @@ namespace ProtocolLib
                         break;
                     case AuthCode.Request:
                         consoleWrite($"Запрос данных. Клиент: {remoteEndPoint}");
-
+                        // тут нужна проверка даты ключа сессии
                         break;
                     default:
                         break;
@@ -190,19 +190,11 @@ namespace ProtocolLib
             tcpClient.Send(toSend);
             return Rs;
         }
-        /*void DbWriteDeviseApp(byte[] data, byte[] SK, int userId)
-        {
-            string[] tmp = CryptHelp.DecryptAes(data, SK).Split(split);
-            database.WriteSessionKey(userId, tmp[0], tmp[1], SK);
-        }*/
-        void AddUser(Socket tcpClient, byte[] data, byte[] buffer)
-        {
-
-        }
-        bool AddUser(string login, string password)
+        public bool AddUser(string login, string password)
         {
             return database.TryAddUser(login, CryptHelp.GetHSP(login, password));
         }
+
         public void Stop()
         {
             consoleWrite("Остановка сервера...");
