@@ -17,7 +17,7 @@ namespace TCPServer
         {
             var connString = $@"Data Source=(LocalDB)\MSSQLLocalDB;
                 AttachDbFilename={dbFileName};
-                Integrated Security=True";
+                Integrated Security=True;MultipleActiveResultSets=True";
             connection = new SqlConnection(connString);
             try
             {
@@ -34,21 +34,26 @@ namespace TCPServer
             var sql = "SELECT id, HSP FROM users WHERE login=@login";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@login", login);
-            using (var reader = cmd.ExecuteReader())
+            user = null;
+            try
             {
-                if (reader.Read())
+                using (var reader = cmd.ExecuteReader())
                 {
-                    int id = reader.GetInt32(0);
-                    byte[] HSP = reader.GetSqlBinary(1).Value;
-                    user = new User(id, HSP);
-                }
-                else
-                {
-                    user = null;
-                    return false;
+                    if (reader.Read())
+                    {
+                        int id = reader.GetInt32(0);
+                        byte[] HSP = reader.GetSqlBinary(1).Value;
+                        user = new User(id, HSP);
+                    }
+                    reader.Close();
                 }
             }
-            return true;
+            catch(InvalidOperationException)
+            {
+                return false;
+            }
+            return user != null;
+            
         }
         public int WriteSessionKey(int userId, DateTime dateUtc, string device, string app, byte[] key)
         {

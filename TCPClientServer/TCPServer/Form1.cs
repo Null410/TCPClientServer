@@ -19,11 +19,13 @@ namespace TCPServer
 
         writeLogDelegate wlDelegate;
         readonly int MaxLogSize = 10000;
+        int logSleep;
         ServerHelp server;
         public Form1()
         {
             InitializeComponent();
             wlDelegate = new writeLogDelegate(WriteLogWithTime);
+            logSleep = 300;
             server = new ServerHelp("127.0.0.1", 8888, new Database(GetDatabasePath()), 15000, WriteLog);
         }
 
@@ -43,6 +45,8 @@ namespace TCPServer
                 catch (Exception ex)
                 {
                     WriteLog(ex.Message);
+                    server.Stop();
+                    button1.Enabled = true;
                 }
             });
             button1.Enabled = true;
@@ -54,7 +58,7 @@ namespace TCPServer
             {
                 _ = Task.Run(() =>
                 {
-                    Thread.Sleep(100);
+                    Thread.Sleep(logSleep);
                     this.Invoke(wlDelegate, value);
                 });
                 return;

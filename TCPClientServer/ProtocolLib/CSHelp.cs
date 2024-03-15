@@ -92,12 +92,12 @@ namespace ProtocolLib
     {
         Login,
         Request,
-        Register,
         Success,
         UserFound,
         UserNotFound,
         UserNotAuthenticated,
         UserWrongData,
+
         ServerWrongData,
         ServerNotAuthenticated
     }

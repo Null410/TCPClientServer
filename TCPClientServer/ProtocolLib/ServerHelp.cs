@@ -31,7 +31,6 @@ namespace ProtocolLib
                 database.Connect();
                 using (tcpListener = getSocket())
                 {
-
                     tcpListener.Bind(new IPEndPoint(IPAddress.Parse(Host), Port));
                     tcpListener.Listen((int)SocketOptionName.MaxConnections);
                     consoleWrite($"Сервер запущен [{tcpListener.LocalEndPoint}]");
@@ -46,7 +45,7 @@ namespace ProtocolLib
             {
                 if ((ex.SocketErrorCode == SocketError.Interrupted))
                 {
-                    //consoleWrite("Сокет заблокирован...");
+                    consoleWrite("Сервер остановлен...");
                     return;
                 }
                 throw ex;
@@ -77,10 +76,7 @@ namespace ProtocolLib
                         break;
                     case AuthCode.Request:
                         consoleWrite($"Запрос данных. Клиент: {remoteEndPoint}");
-                        break;
-                    case AuthCode.Register:
-                        consoleWrite($"запрос на регистрацию. Клиент: {remoteEndPoint}");
-                        
+
                         break;
                     default:
                         break;
@@ -93,6 +89,7 @@ namespace ProtocolLib
             catch (Exception ex)
             {
                 ConsoleWriteEndPoint(remoteEndPoint, ex.Message);
+                throw ex;
             }
             tcpClient.Shutdown(SocketShutdown.Both);
             tcpClient.Close();
@@ -198,7 +195,6 @@ namespace ProtocolLib
             string[] tmp = CryptHelp.DecryptAes(data, SK).Split(split);
             database.WriteSessionKey(userId, tmp[0], tmp[1], SK);
         }*/
-
         void AddUser(Socket tcpClient, byte[] data, byte[] buffer)
         {
 
@@ -209,7 +205,7 @@ namespace ProtocolLib
         }
         public void Stop()
         {
-            consoleWrite("Сервер остановлен...");
+            consoleWrite("Остановка сервера...");
             if (tcpListener != null)
             {
                 //tcpListener.Shutdown(SocketShutdown.Both);
