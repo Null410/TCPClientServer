@@ -12,7 +12,6 @@ namespace ProtocolLib
     {
         protected readonly int bufferSize = 1024;
         protected readonly int receiveTimeout;
-        protected readonly char split = ':';
         public string Host { get; protected set; }
         public int Port { get; protected set; }
         protected CSHelp(string host, int port, int receiveTimeout)

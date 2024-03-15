@@ -12,12 +12,10 @@ namespace ProtocolLib
     public class ClientHelp: CSHelp
     {
         public string Device { get; private set; }
-        public string App { get; private set; }
-        public ClientHelp(string host, int port, string device, string app,
+        public ClientHelp(string host, int port, string device,
             int receiveTimeout = 15000): base(host, port, receiveTimeout)
         {
             Device = device;
-            App = app;
         }
         public AuthCode TryLogin(string login, string password, out byte[] SK, out int sessionId)
         {
@@ -123,8 +121,7 @@ namespace ProtocolLib
        
         void SendDeviceApp(Socket tcpClient, byte[] SK)
         {
-            string tmp = Device + split + App;
-            byte[] toSend = CryptHelp.EncryptAes(tmp, SK);
+            byte[] toSend = CryptHelp.EncryptAes(Device, SK);
             tcpClient.Send(toSend);
         }
     }

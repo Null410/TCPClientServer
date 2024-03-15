@@ -153,9 +153,9 @@ namespace ProtocolLib
                 byte[] SK = CryptHelp.GetSharedSecret(DH, PK);
 
                 // Write SK to database
-                string[] tmp = CryptHelp.DecryptAes(data, SK).Split(split);
+                string device = CryptHelp.DecryptAes(data, SK);
                 int sessionId = database.WriteSessionKey(user.Id, DateHelp.GetUniversalDateTime(DateTime.Now),
-                    tmp[0], tmp[1], SK);
+                    device, SK);
 
                 //Send sessionId
                 data = CryptHelp.EncryptAes(sessionId, SK);

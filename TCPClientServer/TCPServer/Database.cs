@@ -1,12 +1,14 @@
 ﻿using ProtocolLib;
 using System;
 using System.Data.SqlClient;
+using System.Windows.Forms.VisualStyles;
 
 namespace TCPServer
 {
     public class Database : IDatabase
     {
         protected readonly string dateFormat = "yyyy-MM-dd HH:mm:ss";
+        protected readonly char split = ':';
         protected SqlConnection connection;
         string dbFileName;
         public Database(string fileName)
@@ -55,8 +57,9 @@ namespace TCPServer
             return user != null;
             
         }
-        public int WriteSessionKey(int userId, DateTime dateUtc, string device, string app, byte[] key)
+        public int WriteSessionKey(int userId, DateTime dateUtc, string deviceApp, byte[] key)
         {
+            string[] tmp = deviceApp.Split(split);
             var sql = "INSERT INTO sessions(user_id, add_date, session_key, device, app)" +
                 " OUTPUT Inserted.id" +
                 " VALUES(@userId, @date, @key, @device, @app)";
@@ -64,8 +67,8 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@userId", userId);
             cmd.Parameters.AddWithValue("@date", DateHelp.GetStrFromDate(dateUtc, dateFormat));
             cmd.Parameters.AddWithValue("@key", key);
-            cmd.Parameters.AddWithValue("@device", device);
-            cmd.Parameters.AddWithValue("@app", app);
+            cmd.Parameters.AddWithValue("@device", tmp[0]);
+            cmd.Parameters.AddWithValue("@app", tmp[1]);
             return (int)cmd.ExecuteScalar();
         }
         public bool TryAddUser(string login, byte[] HSP)

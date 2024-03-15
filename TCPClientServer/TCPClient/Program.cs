@@ -45,7 +45,7 @@ namespace TCPClient
         }
         static void TryLogin(int n)
         {
-            ClientHelp client = new ClientHelp("127.0.0.1", 8888, "device", "app", 15000);
+            ClientHelp client = new ClientHelp("127.0.0.1", 8888, "device:app", 15000);
            
             try
             {
