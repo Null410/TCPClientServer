@@ -36,7 +36,7 @@ namespace ProtocolLib
             Random rnd = new Random();
             return rnd.Next(IterationsMin, IterationsMax + 1);
         }
-        internal static byte[] GetBytes(string str)
+        public static byte[] GetBytes(string str)
         {
             return dataEncoding.GetBytes(str);
         }

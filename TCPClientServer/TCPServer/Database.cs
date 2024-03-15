@@ -62,15 +62,11 @@ namespace TCPServer
                 " VALUES(@userId, @date, @key, @device, @app)";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@userId", userId);
-            cmd.Parameters.AddWithValue("@date", DateToString(dateUtc));
+            cmd.Parameters.AddWithValue("@date", DateHelp.GetStrFromDate(dateUtc, dateFormat));
             cmd.Parameters.AddWithValue("@key", key);
             cmd.Parameters.AddWithValue("@device", device);
             cmd.Parameters.AddWithValue("@app", app);
             return (int)cmd.ExecuteScalar();
-        }
-        string DateToString(DateTime date)
-        {
-            return date.ToString(dateFormat);
         }
         public bool TryAddUser(string login, byte[] HSP)
         {
@@ -90,6 +86,36 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@login", login);
             cmd.Parameters.AddWithValue("@HSP", HSP);
             return cmd.ExecuteNonQuery() > 0;
+        }
+        public bool TryGetSessionKey(int sessionId, out Session session)
+        {
+            var sql = "SELECT user_id, add_date, session_key" +
+                " FROM sessions" +
+                " WHERE id=@sessionId";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@sessionId", sessionId);
+            session = null;
+            try
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read()) 
+                    { 
+                        if (DateHelp.TryGetDateFromStr(reader.GetString(1), dateFormat, out DateTime date))
+                        {
+                            int id = reader.GetInt32(0);
+                            byte[] SK = reader.GetSqlBinary(2).Value;
+                            session = new Session(id, SK, date);
+                        }
+                    }
+                    reader.Close();
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                return false;
+            }
+            return session != null;
         }
         public void Disconnect()
         {

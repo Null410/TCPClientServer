@@ -16,12 +16,20 @@ namespace ProtocolLib
         IDatabase database;
         Socket tcpListener;
         ConsoleWrite consoleWrite;
+        Registration registration;
+        Request request;
         public delegate void ConsoleWrite(string value);
-        public ServerHelp(string host, int port, IDatabase database, int receiveTimeout = 15000, ConsoleWrite consoleWrite = null) : base(host, port, receiveTimeout)
+        public delegate void Registration(Socket tcpClient, byte[] data);
+        public delegate byte[] Request(int userId, byte[] data);
+        public ServerHelp(string host, int port, IDatabase database, Request request, 
+            int receiveTimeout = 15000, ConsoleWrite consoleWrite = null,
+            Registration registration = null) : base(host, port, receiveTimeout)
         {
             this.database = database;
             //consoleWrite = (string value) => {};
             this.consoleWrite = consoleWrite == null ? Console.WriteLine : consoleWrite;
+            this.registration = registration;
+            this.request = request;
         }
         public void Start()
         {
@@ -77,6 +85,12 @@ namespace ProtocolLib
                     case AuthCode.Request:
                         consoleWrite($"Запрос данных. Клиент: {remoteEndPoint}");
                         // тут нужна проверка даты ключа сессии
+                        //request(userId, data);
+                        break;
+                    case AuthCode.Register:
+                        if (registration == null) return;
+                        //consoleWrite($"Запрос на регистрацию. Клиент: {remoteEndPoint}");
+                        registration(tcpClient, data);
                         break;
                     default:
                         break;

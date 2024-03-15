@@ -52,11 +52,11 @@ namespace ProtocolLib
             }
             return true;
         }
-        /*public static string GetStrFromDate(DateTime date)
+        public static string GetStrFromDate(DateTime date, string dateFormat)
         {
             return date.ToString(dateFormat);
         }
-        public static bool TryGetDateFromStr(string value, out DateTime date)
+        public static bool TryGetDateFromStr(string value, string dateFormat, out DateTime date)
         {
             try
             {
@@ -68,6 +68,6 @@ namespace ProtocolLib
                 return false;
             }
             return true;
-        }*/
+        }
     }
 }

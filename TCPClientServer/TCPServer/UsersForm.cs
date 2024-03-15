@@ -161,5 +161,10 @@ namespace TCPServer
             sessions_dgv.DataSource = null;
             label4.Text = "Пользователь не выбран";
         }
+
+        private void update_b_Click(object sender, EventArgs e)
+        {
+            FillUsers();
+        }
     }
 }

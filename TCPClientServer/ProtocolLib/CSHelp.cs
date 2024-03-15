@@ -92,6 +92,8 @@ namespace ProtocolLib
     {
         Login,
         Request,
+        Register,
+
         Success,
         UserFound,
         UserNotFound,

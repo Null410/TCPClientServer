@@ -16,4 +16,12 @@ namespace ProtocolLib
             this.HSP = HSP.ToArray();
         }
     }
+    public class Session : User
+    {
+        public DateTime date { get; private set; }
+        public Session(int id, byte[] key, DateTime date): base(id, key)
+        {
+            this.date = date;
+        }
+    }
 }

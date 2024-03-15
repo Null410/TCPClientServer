@@ -220,6 +220,7 @@
             this.update_b.TabIndex = 2;
             this.update_b.Text = "Обновить";
             this.update_b.UseVisualStyleBackColor = true;
+            this.update_b.Click += new System.EventHandler(this.update_b_Click);
             // 
             // tableLayoutPanel2
             // 
