@@ -105,7 +105,6 @@ namespace ProtocolLib
             catch (Exception ex)
             {
                 ConsoleWriteEndPoint(remoteEndPoint, ex.Message);
-                throw ex;
             }
             tcpClient.Shutdown(SocketShutdown.Both);
             tcpClient.Close();
@@ -230,7 +229,7 @@ namespace ProtocolLib
                 // Send random bytes
                 CryptHelp.GetRandomBytes(out byte[] Rand);
                 byte[] encrypt = CryptHelp.EncryptAes(Rand, session.Key);
-                AddAuthCode(ref encrypt, AuthCode.UserFound);
+                AddAuthCode(ref encrypt, AuthCode.Success);
                 tcpClient.Send(encrypt);
                 // Receive request
                 byte[] buffer = new byte[bufferSize];

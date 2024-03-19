@@ -143,7 +143,7 @@ namespace ProtocolLib
                     byte[] answer = Receive(tcpClient, buffer);
                     GetAuthCode(ref answer, out authCode);
                     // сессия не найдена или ключ просрочен
-                    if (authCode != AuthCode.UserFound)
+                    if (authCode != AuthCode.Success)
                     {
                         return authCode;
                     }

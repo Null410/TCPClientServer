@@ -31,11 +31,12 @@ namespace TCPServer
             logSleep = 300;
             usersForm = null;
             dbHelper = new DBHelper(GetDatabasePath());
-            server = new ServerHelp("127.0.0.1", 8888, (Database)dbHelper, ProcessRequest, 15000, WriteLog);
+            server = new ServerHelp("127.0.0.1", 8888, (Database)dbHelper, ProcessRequest, 15_000, WriteLog);
         }
         
-        private byte[] ProcessRequest(int sessionId, byte[] date)
+        private byte[] ProcessRequest(int sessionId, byte[] data)
         {
+            WriteLog(sessionId + " send " + DataHelp.GetString(data));
             return null;
         }
         void MenuItemEnabled(bool enabled)

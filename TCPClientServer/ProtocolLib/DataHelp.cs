@@ -33,8 +33,10 @@ namespace ProtocolLib
             int intSize = sizeof(Int32);
             byte[] tmp = new byte[data.Length - intSize];
             Array.Copy(data, intSize, tmp, 0, tmp.Length);
+            
+            intSize = BitConverter.ToInt32(data, 0);
             data = tmp;
-            return BitConverter.ToInt32(data, 0);
+            return intSize;
         }
         public static int SplitSessionId(ref byte[] data)
         {
