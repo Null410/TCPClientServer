@@ -44,6 +44,7 @@
     <Compile Include="ClientHelp.cs" />
     <Compile Include="CryptHelp.cs" />
     <Compile Include="CSHelp.cs" />
+    <Compile Include="DataHelp.cs" />
     <Compile Include="DateHelp.cs" />
     <Compile Include="IDatabase.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

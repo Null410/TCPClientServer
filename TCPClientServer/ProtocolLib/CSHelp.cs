@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
@@ -10,7 +12,8 @@ namespace ProtocolLib
 {
     public abstract class CSHelp
     {
-        protected readonly int bufferSize = 1024;
+        protected static readonly int bufferSize = 1024;
+        protected static readonly int dataPartSize = bufferSize / 2;
         protected readonly int receiveTimeout;
         public string Host { get; protected set; }
         public int Port { get; protected set; }
@@ -35,11 +38,11 @@ namespace ProtocolLib
         {
             ECDiffieHellmanCng DH = CryptHelp.GetDH();
             byte[] PK = DH.PublicKey.ToByteArray();
-            byte[] toHmac = CryptHelp.CombineArrays(PK, R);
+            byte[] toHmac = DataHelp.CombineArrays(PK, R);
             // hmac
             byte[] hmac = CryptHelp.ComputeHMAC(toHmac, KeyPbkdf2);
             //send PK
-            byte[] toSend = CryptHelp.CombineArrays(PK, hmac);
+            byte[] toSend = DataHelp.CombineArrays(PK, hmac);
             if (addAuthCode)
             {
                 AddAuthCode(ref toSend, AuthCode.Success);
@@ -86,20 +89,121 @@ namespace ProtocolLib
                     return "Что-то пошло не так!";
             }
         }*/
+        protected void SendData(Socket tcpSocket, byte[] SK, byte[] data, byte[] Rs = null)
+        {
+            using (var ms = new MemoryStream(data))
+            {
+                byte[] buffer = new byte[Math.Min(data.Length, dataPartSize)];
+                ms.Read(buffer, 0, buffer.Length);
+                byte[] encrypt = CryptHelp.EncryptPackage(buffer, SK, data.Length, Rs);
+                tcpSocket.Send(DataHelp.AddDataSize(encrypt));
+
+                // send left data if need
+                int countLeft;
+                while ((countLeft = (int)(ms.Length - ms.Position)) > 0)
+                {
+                    buffer = new byte[Math.Min(countLeft, dataPartSize)];
+                    ms.Read(buffer, 0, buffer.Length);
+                    encrypt = CryptHelp.EncryptPackage(buffer, SK, Rs);
+                    tcpSocket.Send(DataHelp.AddDataSize(encrypt), SocketFlags.Partial);
+                }
+            }
+        }
+        protected ReceiveCode ReceiveData(Socket tcpSocket, out byte[] data,
+            byte[] buffer, byte[] SK, byte[] Rs = null)
+        {
+            data = null;
+            ReceiveCode receiveCode= tryReceivePackageData(tcpSocket, out data, buffer, SK, Rs);
+            if (receiveCode != ReceiveCode.Received)
+            {
+                return receiveCode;
+            }
+            // Общий размер данных
+            int allDataSize = DataHelp.SplitDataSize(ref data);
+            if (data.Length == allDataSize)
+            {
+                return receiveCode;
+            }
+            byte[] allData = new byte[allDataSize];
+            data.CopyTo(allData, 0);
+            int offset = data.Length;
+            int byteLeft;
+            // пока не все данные получены
+            while ((byteLeft = allDataSize - offset) > 0)
+            {
+                receiveCode = tryReceivePackageData(tcpSocket, out data, buffer, SK, Rs);
+                if (receiveCode != ReceiveCode.Received)
+                {
+                    data = allData;
+                    return receiveCode;
+                }
+                data.CopyTo(allData, offset);
+                offset += data.Length;
+            }
+            data = allData;
+            return receiveCode;
+        }
+        ReceiveCode tryReceivePackageData(Socket tcpSocket, out byte[] data,
+            byte[] buffer, byte[] SK, byte[] Rs = null)
+        {
+            data = null;
+            if (!tryGetPackageData(tcpSocket, out byte[] package, buffer, SK))
+            {
+                return ReceiveCode.WrongPackageSize;
+            }
+            if (!CryptHelp.CheckDecryptPackage(package, SK, out data, Rs))
+            {
+                return ReceiveCode.WrongPackageHMAC;
+            }
+            return ReceiveCode.Received;
+        }
+        bool tryGetPackageData(Socket tcpSocket, out byte[] package,  byte[] buffer, byte[] SK, int maxPackageSize = 1024)
+        {
+            // package size\data
+            byte[] data = Receive(tcpSocket, buffer);
+            int packageSize = DataHelp.SplitDataSize(ref data);
+            // full package receive
+            if (packageSize == data.Length)
+            {
+                package = data;
+                return true;
+            }
+            // размер пакета больше части данных + обёртка
+            if (packageSize > maxPackageSize)
+            {
+                package = null;
+                return false;
+            }
+            package = new byte[packageSize];
+            Array.Copy(data, package, data.Length);
+            int offset = data.Length;
+            int byteLeft;
+            while ((byteLeft = packageSize - offset) > 0)
+            {
+                int count = tcpSocket.Receive(package, offset: offset, size: Math.Min(bufferSize, byteLeft), SocketFlags.Partial);
+                offset += count;
+            }
+            return true;
+        }
     }
     public enum AuthCode
     {
         Login,
         Request,
         Register,
-
         Success,
         UserFound,
         UserNotFound,
         UserNotAuthenticated,
-        UserWrongData,
 
         ServerWrongData,
         ServerNotAuthenticated
+    }
+    public enum ReceiveCode
+    {
+        Received,
+        WrongPackageSize,
+        WrongPackageHMAC,
+        WrongDataLength
     }
 }

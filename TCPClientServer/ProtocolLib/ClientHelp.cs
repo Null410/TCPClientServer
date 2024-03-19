@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Sockets;
@@ -90,11 +92,10 @@ namespace ProtocolLib
         }
         byte[] SendLogin(Socket tcpClient, string login, byte[] HSP)
         {
-            byte[] loginBytes = CryptHelp.GetBytes(login);
+            byte[] loginBytes = DataHelp.GetBytes(login);
             CryptHelp.GetRandomBytes(out byte[] Rc);
             // временная метка (UTC)
-            byte[] timeTicks = DateHelp.GetUtcBytes(DateTime.Now);
-            byte[] toEncrypt = CryptHelp.CombineArrays(Rc, timeTicks);
+            byte[] toEncrypt = AddTimestamp(Rc);
             byte[] encrypt = CryptHelp.EncryptAes(toEncrypt, HSP);
 
             byte[] toSend = new byte[encrypt.Length + loginBytes.Length + 1];
@@ -105,6 +106,10 @@ namespace ProtocolLib
             AddAuthCode(ref toSend, AuthCode.Login);
             tcpClient.Send(toSend);
             return Rc;
+        }
+        byte[] AddTimestamp(byte[] data)
+        {
+           return DataHelp.CombineArrays(DateHelp.GetUtcBytes(DateTime.Now), data);
         }
         void GetRsParams(byte[] Rs, out byte[] salt, out int iterations)
         {
@@ -118,11 +123,63 @@ namespace ProtocolLib
                 throw new ArgumentOutOfRangeException(nameof(iterations));
             }
         }
-       
         void SendDeviceApp(Socket tcpClient, byte[] SK)
         {
             byte[] toSend = CryptHelp.EncryptAes(Device, SK);
             tcpClient.Send(toSend);
         }
+        public AuthCode Request(int sessionId, byte[] SK, byte[] data, out byte[] responce)
+        {
+            AuthCode authCode;
+            responce = null;
+            using (var tcpClient = getSocket())
+            {
+                try
+                {
+                    tcpClient.Connect(Host, Port);
+                    byte[] buffer = new byte[bufferSize];
+                    SendRequestCode(tcpClient, sessionId, SK);
+
+                    byte[] answer = Receive(tcpClient, buffer);
+                    GetAuthCode(ref answer, out authCode);
+                    // сессия не найдена или ключ просрочен
+                    if (authCode != AuthCode.UserFound)
+                    {
+                        return authCode;
+                    }
+                    byte[] Rs = CryptHelp.DecryptAesToBytes(answer, SK);
+                    SendData(tcpClient,SK, data, Rs);
+                    ReceiveCode code = ReceiveData(tcpClient, out responce, buffer, SK);
+                    // данные неверные, повреждены и/или неверный hmac пакета 
+                    if (code != ReceiveCode.Received)
+                    {
+                        return AuthCode.ServerWrongData;
+                    }
+                }
+                catch (CryptographicException)
+                {
+                    authCode = AuthCode.ServerWrongData;
+                }
+                catch (Exception ex)
+                {
+                    throw ex;
+                }
+                finally
+                {
+                    tcpClient?.Disconnect(false);
+                }
+            }
+            return authCode;
+        }
+
+        void SendRequestCode(Socket tcpClient, int sessionId, byte[] SK)
+        {
+            // code\session id\TS
+            byte[] timestamp = CryptHelp.EncryptAes(DateHelp.GetUtcBytes(DateTime.Now), SK);
+            byte[] toSend = DataHelp.CombineArrays(BitConverter.GetBytes(sessionId), timestamp);
+            AddAuthCode(ref toSend, AuthCode.Request);
+            tcpClient.Send(toSend);
+        }
+        
     }
 }

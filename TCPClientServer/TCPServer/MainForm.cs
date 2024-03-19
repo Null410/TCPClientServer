@@ -23,6 +23,7 @@ namespace TCPServer
         ServerHelp server;
         UsersForm usersForm;
         DBHelper dbHelper;
+
         public MainForm()
         {
             InitializeComponent();
@@ -33,7 +34,7 @@ namespace TCPServer
             server = new ServerHelp("127.0.0.1", 8888, (Database)dbHelper, ProcessRequest, 15000, WriteLog);
         }
         
-        private byte[] ProcessRequest(int userId, byte[] date)
+        private byte[] ProcessRequest(int sessionId, byte[] date)
         {
             return null;
         }

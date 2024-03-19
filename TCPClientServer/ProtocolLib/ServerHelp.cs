@@ -18,11 +18,12 @@ namespace ProtocolLib
         ConsoleWrite consoleWrite;
         Registration registration;
         Request request;
+        public uint MaxReceiveSize { get; private set; }
         public delegate void ConsoleWrite(string value);
         public delegate void Registration(Socket tcpClient, byte[] data);
-        public delegate byte[] Request(int userId, byte[] data);
-        public ServerHelp(string host, int port, IDatabase database, Request request, 
-            int receiveTimeout = 15000, ConsoleWrite consoleWrite = null,
+        public delegate byte[] Request(int sessionId, byte[] data);
+        public ServerHelp(string host, int port, IDatabase database, Request request,
+           int receiveTimeout = 15000, ConsoleWrite consoleWrite = null, uint maxReceiveSize = 0,
             Registration registration = null) : base(host, port, receiveTimeout)
         {
             this.database = database;
@@ -30,6 +31,7 @@ namespace ProtocolLib
             this.consoleWrite = consoleWrite == null ? Console.WriteLine : consoleWrite;
             this.registration = registration;
             this.request = request;
+            MaxReceiveSize = maxReceiveSize;
         }
         public void Start()
         {
@@ -83,9 +85,9 @@ namespace ProtocolLib
                         ConsoleWriteEndPoint(remoteEndPoint, TryUserLogin(tcpClient, data, buffer) ? "Аутентифицирован!" : "Не аутентифицирован!");
                         break;
                     case AuthCode.Request:
+                        if (request == null) return;
                         consoleWrite($"Запрос данных. Клиент: {remoteEndPoint}");
-                        // тут нужна проверка даты ключа сессии
-                        //request(userId, data);
+                        ProcessRequest(tcpClient, data);
                         break;
                     case AuthCode.Register:
                         if (registration == null) return;
@@ -121,7 +123,7 @@ namespace ProtocolLib
             try
             {
                 // Rc + временная метка            
-                byte[] decrypt = CryptHelp.DecryptAesToBytes(encrypt, user.HSP);
+                byte[] decrypt = CryptHelp.DecryptAesToBytes(encrypt, user.Key);
                 if (!CheckTimestamp(decrypt))
                 {
                     ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
@@ -130,20 +132,20 @@ namespace ProtocolLib
                 //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка действительна");
                 // get Rc
                 byte[] Rc = new byte[CryptHelp.AesByteKeySize];
-                Array.Copy(decrypt, Rc, Rc.Length);
+                Array.Copy(decrypt, DateHelp.DateByteSize, Rc, 0, Rc.Length);
                 // send Rs
                 byte[] Rs = SendRsParams(tcpClient, out byte[] salt, out int iterations, Rc);
                 //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Отправил Rs пользователю");
                 data = Receive(tcpClient, buffer);
                 // get Pbkdf2 key
-                byte[] KeyPbkdf2 = CryptHelp.GetKeyPbkdf2(user.HSP, salt, iterations);
+                byte[] KeyPbkdf2 = CryptHelp.GetKeyPbkdf2(user.Key, salt, iterations);
                 // Проверяем подлинность и получаем PK
                 if (!CryptHelp.TryGetOtherPK(data, Rs, KeyPbkdf2, out byte[] PK))
                 {
                     return false;
                 }
 
-                //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Получилпубличный ключ пользователя и проверил HMAC");
+                //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Получил публичный ключ пользователя и проверил HMAC");
                 // send PK with hmac
                 var DH = SendPK(tcpClient, Rc, KeyPbkdf2, true);
                 //ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Отправил свой публичный ключ");
@@ -178,7 +180,7 @@ namespace ProtocolLib
             int loginLen = (int)data[0];
             byte[] tmp = new byte[loginLen];
             Array.Copy(data, 1, tmp, 0, tmp.Length);
-            login = CryptHelp.GetStr(tmp);
+            login = DataHelp.GetString(tmp);
 
             byte[] encrypt = new byte[data.Length - loginLen - 1];
             Array.Copy(data, loginLen + 1, encrypt, 0, encrypt.Length);
@@ -186,8 +188,8 @@ namespace ProtocolLib
         }
         bool CheckTimestamp(byte[] data)
         {
-            byte[] dateBytes = new byte[data.Length - CryptHelp.AesByteKeySize];
-            Array.Copy(data, CryptHelp.AesByteKeySize, dateBytes, 0, dateBytes.Length);
+            byte[] dateBytes = new byte[DateHelp.DateByteSize];//data.Length - CryptHelp.AesByteKeySize];
+            Array.Copy(data, dateBytes, dateBytes.Length);
             if (!DateHelp.TryGetDateFromBytes(dateBytes, out DateTime date))
             {
                 return false;
@@ -198,7 +200,7 @@ namespace ProtocolLib
         {
             CryptHelp.GetRandomBytes(out salt);
             iterations = CryptHelp.GetRandIterations();
-            byte[] Rs = CryptHelp.CombineArrays(salt, BitConverter.GetBytes(iterations));
+            byte[] Rs = DataHelp.CombineArrays(salt, BitConverter.GetBytes(iterations));
             byte[] toSend = CryptHelp.EncryptAes(Rs, key: Rc);
             AddAuthCode(ref toSend, AuthCode.UserFound);
             tcpClient.Send(toSend);
@@ -208,7 +210,45 @@ namespace ProtocolLib
         {
             return database.TryAddUser(login, CryptHelp.GetHSP(login, password));
         }
+        void ProcessRequest(Socket tcpClient, byte[] data)
+        {
+            try
+            {
+                int sessionId = DataHelp.SplitSessionId(ref data);
+                if (!database.TryGetSessionKey(sessionId, out Session session))
+                {
+                    tcpClient.Send(GetByteAuthCode(AuthCode.UserNotAuthenticated));
+                    return;
+                };
 
+                byte[] decrypt = CryptHelp.DecryptAesToBytes(data, session.Key);
+                if (!CheckTimestamp(decrypt))
+                {
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
+                    return;
+                }
+                // Send random bytes
+                CryptHelp.GetRandomBytes(out byte[] Rand);
+                byte[] encrypt = CryptHelp.EncryptAes(Rand, session.Key);
+                AddAuthCode(ref encrypt, AuthCode.UserFound);
+                tcpClient.Send(encrypt);
+                // Receive request
+                byte[] buffer = new byte[bufferSize];
+                ReceiveCode code = ReceiveData(tcpClient, out decrypt, buffer, session.Key, Rand);
+                // данные неверные, повреждены и/или неверный hmac пакета 
+                if (code != ReceiveCode.Received)
+                {
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Запрос отклонён! {Enum.GetName(typeof(ReceiveCode), code)}" );
+                    return;
+                }
+                byte[] responce = request(session.Id, decrypt);
+                SendData(tcpClient, session.Key, responce != null ? responce : new byte[0]);
+            }
+            catch (CryptographicException e)
+            {
+                return;
+            }
+        }
         public void Stop()
         {
             consoleWrite("Остановка сервера...");

@@ -1,0 +1,44 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ProtocolLib
+{
+    public static class DataHelp
+    {
+        static readonly Encoding dataEncoding = Encoding.GetEncoding("windows-1251");
+        public static byte[] GetBytes(string str)
+        {
+            return dataEncoding.GetBytes(str);
+        }
+        public static string GetString(byte[] bytes)
+        {
+            return dataEncoding.GetString(bytes);
+        }
+        public static byte[] CombineArrays(byte[] first, byte[] second)
+        {
+            byte[] res = new byte[first.Length + second.Length];
+            Array.Copy(first, res, first.Length);
+            Array.Copy(second, 0, res, first.Length, second.Length);
+            return res;
+        }
+        public static byte[] AddDataSize(byte[] data)
+        {
+            return DataHelp.CombineArrays(BitConverter.GetBytes((Int32)data.Length), data);
+        }
+        public static int SplitDataSize(ref byte[] data)
+        {
+            int intSize = sizeof(Int32);
+            byte[] tmp = new byte[data.Length - intSize];
+            Array.Copy(data, intSize, tmp, 0, tmp.Length);
+            data = tmp;
+            return BitConverter.ToInt32(data, 0);
+        }
+        public static int SplitSessionId(ref byte[] data)
+        {
+            return SplitDataSize(ref data);
+        }
+    }
+}

@@ -9,11 +9,11 @@ namespace ProtocolLib
     public class User
     {
         public int Id { get; private set; }
-        public byte[] HSP { get; private set; }
+        public byte[] Key { get; private set; }
         public User(int id, byte[] HSP)
         {
             Id = id;
-            this.HSP = HSP.ToArray();
+            this.Key = HSP.ToArray();
         }
     }
     public class Session : User

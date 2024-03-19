@@ -10,6 +10,7 @@ namespace ProtocolLib
     public static class DateHelp
     {
         readonly static double epsSeconds = new TimeSpan(0, 1, 0).TotalSeconds;
+        public readonly static int DateByteSize = sizeof(long);
         /*readonly static string dateFormat = "yyyyMMddHHmmss";
         public readonly static int dateSize = dateFormat.Length;*/
         public static bool CompareTime(DateTime utcDate, DateTime currentDate, bool isCurrentUtc = false)

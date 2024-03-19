@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Pipes;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Security.Policy;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -12,7 +13,6 @@ namespace ProtocolLib
 {
     public static class CryptHelp
     {
-        static readonly Encoding dataEncoding = Encoding.GetEncoding("windows-1251");
         static readonly CipherMode aesMode = CipherMode.CBC;
         static readonly PaddingMode paddingMode = PaddingMode.PKCS7;
         static readonly int aesBlockSize = 128;
@@ -21,7 +21,7 @@ namespace ProtocolLib
         internal static readonly int AesByteKeySize = aesKeySize / 8;
         internal static readonly int IterationsMin = 10_000;
         static readonly int IterationsMax = 100_000;
-        internal static readonly int EncrytpRcSize = AesByteKeySize * 2 + aesByteBlockSize;
+        //internal static readonly int EncrytpRcSize = AesByteKeySize * 2 + aesByteBlockSize;
         static readonly int publicKeyByteSize = 72;
         internal static void GetRandomBytes(out byte[] bytes)
         {
@@ -36,21 +36,7 @@ namespace ProtocolLib
             Random rnd = new Random();
             return rnd.Next(IterationsMin, IterationsMax + 1);
         }
-        public static byte[] GetBytes(string str)
-        {
-            return dataEncoding.GetBytes(str);
-        }
-        internal static string GetStr(byte[] bytes)
-        {
-            return dataEncoding.GetString(bytes);
-        }
-        internal static byte[] CombineArrays(byte[] first, byte[] second)
-        {
-            byte[] res = new byte[first.Length + second.Length];
-            Array.Copy(first, res, first.Length);
-            Array.Copy(second, 0, res, first.Length, second.Length);
-            return res;
-        }
+        
         internal static byte[] ComputeHash(byte[] value)
         {
             using (SHA256 sha256 = SHA256.Create())
@@ -60,7 +46,7 @@ namespace ProtocolLib
         }
         internal static byte[] ComputeHash(string value)
         {
-            return ComputeHash(dataEncoding.GetBytes(value));
+            return ComputeHash(DataHelp.GetBytes(value));
         }
 
         internal static bool CompareWithHash(byte[] hash, byte[] value)
@@ -69,7 +55,7 @@ namespace ProtocolLib
         }
         internal static bool CompareWithHash(byte[] hash, string value)
         {
-            return CompareWithHash(hash, dataEncoding.GetBytes(value));
+            return CompareWithHash(hash, DataHelp.GetBytes(value));
         }
         public static byte[] GetHSP(string login, string password)
         {
@@ -124,7 +110,7 @@ namespace ProtocolLib
         }
         internal static byte[] EncryptAes(byte[] value, byte[] key)
         {
-            return EncryptAes(dataEncoding.GetString(value), key);
+            return EncryptAes(DataHelp.GetString(value), key);
         }
         internal static byte[] EncryptAes(int value, byte[] key)
         {
@@ -154,7 +140,7 @@ namespace ProtocolLib
         }*/
         internal static byte[] DecryptAesToBytes(byte[] value, byte[] key, byte[] IV)
         {
-            return dataEncoding.GetBytes(DecryptAes(value, key, IV));
+            return DataHelp.GetBytes(DecryptAes(value, key, IV));
         }
         /*public static byte[] DecryptBytesAes(string value, byte[] key, byte[] IV)
         {
@@ -171,11 +157,11 @@ namespace ProtocolLib
         }
         internal static byte[] DecryptAesToBytes(byte[] bytes, byte[] key)
         {
-            return dataEncoding.GetBytes(DecryptAes(bytes, key));
+            return DataHelp.GetBytes(DecryptAes(bytes, key));
         }
         internal static int DecryptAesToInt(byte[] bytes, byte[] key)
         {
-            return BitConverter.ToInt32(dataEncoding.GetBytes(DecryptAes(bytes, key)), 0);
+            return BitConverter.ToInt32(DataHelp.GetBytes(DecryptAes(bytes, key)), 0);
         }
         internal static byte[] GetKeyPbkdf2(byte[] password, byte[] salt, int iterations)
         {
@@ -189,7 +175,7 @@ namespace ProtocolLib
             PK = new byte[CryptHelp.publicKeyByteSize];
             Array.Copy(date, PK, PK.Length);
             
-            byte[] toHmac = CombineArrays(PK, R);
+            byte[] toHmac = DataHelp.CombineArrays(PK, R);
             // ожидаемый hmac
             var expectedHmac = CryptHelp.ComputeHMAC(toHmac, KeyPbkdf2);
             // что прислал
@@ -208,6 +194,30 @@ namespace ProtocolLib
         internal static byte[] GetSharedSecret(ECDiffieHellmanCng DH, byte[] publicKey)
         {
             return DH.DeriveKeyMaterial(CngKey.Import(publicKey, CngKeyBlobFormat.EccPublicBlob));
+        }
+
+
+
+        public static byte[] EncryptPackage(byte[] data, byte[] SK, byte[] Rs = null)
+        {
+            byte[] hash = ComputeHash(Rs != null ? DataHelp.CombineArrays(data, Rs) : data);
+            return EncryptAes(DataHelp.CombineArrays(hash, data), SK);
+        }
+        public static byte[] EncryptPackage(byte[] data, byte[] SK, int allDataSize, byte[] Rs = null)
+        {
+            byte[] size = BitConverter.GetBytes(allDataSize);
+            return EncryptPackage(DataHelp.CombineArrays(size, data), SK, Rs);
+        }
+        public static bool CheckDecryptPackage(byte[] packageData, byte[] SK,
+            out byte[] data, byte[] Rs = null)
+        {
+            byte[] decrypt = DecryptAesToBytes(packageData, SK);
+            // hash\data
+            byte[] hash = new byte[AesByteKeySize];
+            Array.Copy(decrypt, hash, hash.Length);
+            data = new byte[decrypt.Length - hash.Length];
+            Array.Copy(decrypt, hash.Length, data, 0, data.Length);
+            return CompareWithHash(hash, Rs != null ? DataHelp.CombineArrays(data, Rs) : data);
         }
     }
 }
