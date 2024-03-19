@@ -23,13 +23,11 @@ namespace ProtocolLib
         public delegate void Registration(Socket tcpClient, byte[] data);
         public delegate byte[] Request(int sessionId, byte[] data);
         public ServerHelp(string host, int port, IDatabase database, Request request,
-           int receiveTimeout = 15000, ConsoleWrite consoleWrite = null, uint maxReceiveSize = 0,
-            Registration registration = null) : base(host, port, receiveTimeout)
+           int receiveTimeout = 15000, ConsoleWrite consoleWrite = null, uint maxReceiveSize = 0) : base(host, port, receiveTimeout)
         {
             this.database = database;
             //consoleWrite = (string value) => {};
             this.consoleWrite = consoleWrite == null ? Console.WriteLine : consoleWrite;
-            this.registration = registration;
             this.request = request;
             MaxReceiveSize = maxReceiveSize;
         }
@@ -88,11 +86,6 @@ namespace ProtocolLib
                         if (request == null) return;
                         consoleWrite($"Запрос данных. Клиент: {remoteEndPoint}");
                         ProcessRequest(tcpClient, data);
-                        break;
-                    case AuthCode.Register:
-                        if (registration == null) return;
-                        //consoleWrite($"Запрос на регистрацию. Клиент: {remoteEndPoint}");
-                        registration(tcpClient, data);
                         break;
                     default:
                         break;
@@ -157,7 +150,6 @@ namespace ProtocolLib
                 string device = CryptHelp.DecryptAes(data, SK);
                 int sessionId = database.WriteSessionKey(user.Id, DateHelp.GetUniversalDateTime(DateTime.Now),
                     device, SK);
-
                 //Send sessionId
                 data = CryptHelp.EncryptAes(sessionId, SK);
                 tcpClient.Send(data);

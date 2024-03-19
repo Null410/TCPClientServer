@@ -21,7 +21,6 @@ namespace ProtocolLib
         internal static readonly int AesByteKeySize = aesKeySize / 8;
         internal static readonly int IterationsMin = 10_000;
         static readonly int IterationsMax = 100_000;
-        //internal static readonly int EncrytpRcSize = AesByteKeySize * 2 + aesByteBlockSize;
         static readonly int publicKeyByteSize = 72;
         internal static void GetRandomBytes(out byte[] bytes)
         {

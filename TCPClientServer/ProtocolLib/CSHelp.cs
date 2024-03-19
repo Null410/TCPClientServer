@@ -110,7 +110,7 @@ namespace ProtocolLib
             }
         }
         protected ReceiveCode ReceiveData(Socket tcpSocket, out byte[] data,
-            byte[] buffer, byte[] SK, byte[] Rs = null)
+            byte[] buffer, byte[] SK, byte[] Rs = null, int maxReceiveSize = 0)
         {
             data = null;
             ReceiveCode receiveCode= tryReceivePackageData(tcpSocket, out data, buffer, SK, Rs);
@@ -120,6 +120,10 @@ namespace ProtocolLib
             }
             // Общий размер данных
             int allDataSize = DataHelp.SplitDataSize(ref data);
+            if (maxReceiveSize > 0 && allDataSize > maxReceiveSize)
+            {
+                return ReceiveCode.WrongDataLength;
+            }
             if (data.Length == allDataSize)
             {
                 return receiveCode;
@@ -190,7 +194,7 @@ namespace ProtocolLib
     {
         Login,
         Request,
-        Register,
+
         Success,
         UserFound,
         UserNotFound,

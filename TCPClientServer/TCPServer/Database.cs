@@ -59,18 +59,48 @@ namespace TCPServer
         }
         public int WriteSessionKey(int userId, DateTime dateUtc, string deviceApp, byte[] key)
         {
-            string[] tmp = deviceApp.Split(split);
+            SqlTransaction sqlTransaction = null;
+            try
+            {
+                string[] tmp = deviceApp.Split(split);
+                sqlTransaction = connection.BeginTransaction();
+                deleteSession(userId, tmp, sqlTransaction);
+                int sessionId = writeSession(userId, dateUtc, tmp, key, sqlTransaction);
+                sqlTransaction.Commit();
+                return sessionId;
+            }
+            catch (Exception ex)
+            {
+                sqlTransaction?.Rollback();
+                throw ex;
+            }           
+        }
+        void deleteSession(int userId, string[] deviceApp, SqlTransaction transaction)
+        {
+            var sql = "DELETE FROM sessions" +
+                " WHERE user_id = @userId" +
+                " AND device = @device" +
+                " AND app = @app;";
+            var cmd = new SqlCommand(sql, connection, transaction);
+            cmd.Parameters.AddWithValue("@userId", userId);
+            cmd.Parameters.AddWithValue("@device", deviceApp[0]);
+            cmd.Parameters.AddWithValue("@app", deviceApp[1]);
+            cmd.ExecuteNonQuery();
+        }
+        int writeSession(int userId, DateTime dateUtc, string[] deviceApp, byte[] key, SqlTransaction transaction)
+        {
             var sql = "INSERT INTO sessions(user_id, add_date, session_key, device, app)" +
                 " OUTPUT Inserted.id" +
                 " VALUES(@userId, @date, @key, @device, @app)";
-            var cmd = new SqlCommand(sql, connection);
+            var cmd = new SqlCommand(sql, connection, transaction);
+
             cmd.Parameters.AddWithValue("@userId", userId);
             cmd.Parameters.AddWithValue("@date", DateHelp.GetStrFromDate(dateUtc, dateFormat));
             cmd.Parameters.AddWithValue("@key", key);
-            cmd.Parameters.AddWithValue("@device", tmp[0]);
-            cmd.Parameters.AddWithValue("@app", tmp[1]);
+            cmd.Parameters.AddWithValue("@device", deviceApp[0]);
+            cmd.Parameters.AddWithValue("@app", deviceApp[1]);
             return (int)cmd.ExecuteScalar();
-        }
+        } 
         public bool TryAddUser(string login, byte[] HSP)
         {
             var sql = "SELECT COUNT(1) FROM users WHERE login=@login";
