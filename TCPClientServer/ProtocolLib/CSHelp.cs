@@ -161,17 +161,10 @@ namespace ProtocolLib
             }
             return ReceiveCode.Received;
         }
-        bool tryGetPackageData(Socket tcpSocket, out byte[] package,  byte[] buffer, byte[] SK, int maxPackageSize = 1024)
+        bool tryGetPackageData(Socket tcpSocket, out byte[] package, byte[] buffer, byte[] SK, int maxPackageSize = 1024)
         {
             // package size\data
-            byte[] data = Receive(tcpSocket, buffer);
-            int packageSize = DataHelp.SplitDataSize(ref data);
-            // full package receive
-            if (packageSize == data.Length)
-            {
-                package = data;
-                return true;
-            }
+            int packageSize = receivePackageSize(tcpSocket);//DataHelp.SplitDataSize(ref data);
             // размер пакета больше части данных + обёртка
             if (packageSize > maxPackageSize)
             {
@@ -179,8 +172,7 @@ namespace ProtocolLib
                 return false;
             }
             package = new byte[packageSize];
-            Array.Copy(data, package, data.Length);
-            int offset = data.Length;
+            int offset = 0;
             int byteLeft;
             while ((byteLeft = packageSize - offset) > 0)
             {
@@ -188,6 +180,12 @@ namespace ProtocolLib
                 offset += count;
             }
             return true;
+        }
+        int receivePackageSize(Socket tcpSocket)
+        {
+            byte[] byteSize = new byte[sizeof(Int32)];
+            tcpSocket.Receive(byteSize, offset:0, byteSize.Length, SocketFlags.None);
+            return BitConverter.ToInt32(byteSize, 0);
         }
     }
     public enum AuthCode

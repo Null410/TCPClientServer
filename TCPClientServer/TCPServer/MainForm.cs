@@ -36,8 +36,9 @@ namespace TCPServer
         
         private byte[] ProcessRequest(int sessionId, byte[] data)
         {
-            WriteLog(sessionId + " send " + DataHelp.GetString(data));
-            return null;
+            string str = DataHelp.GetString(data);
+            WriteLog(sessionId + " send " + str);
+            return data;
         }
         void MenuItemEnabled(bool enabled)
         {

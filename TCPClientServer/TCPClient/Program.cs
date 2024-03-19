@@ -32,14 +32,27 @@ namespace TCPClient
             {
                 Console.WriteLine($"+ session id: {sessionId}");
                 WriteBytes("SK:", SK);
-                AuthCode code = client.Request(sessionId, SK, DataHelp.GetBytes(value), out byte[] responce);
-                if (code != AuthCode.Success)
+                byte[] bytes = getBytes();
+                while (true)
                 {
-                    Console.WriteLine(code);
-                };
-                WriteBytes("Ответ:", responce);
+                    AuthCode code = client.Request(sessionId, SK, bytes, out byte[] responce);
+                    if (code != AuthCode.Success)
+                    {
+                        Console.WriteLine(code);
+                    };
+                    WriteBytes("Ответ:", responce);
+                }
             }
             Console.ReadKey(false);
+        }
+        static byte[] getBytes(int n = 1000)
+        {
+            byte[] res = new byte[n];
+            for(int i = 0; i < n; ++i)
+            {
+                res[i] = (byte)i;
+            }
+            return res;
         }
         static void TryLogin(int n)
         {
