@@ -18,11 +18,13 @@ namespace TCPServer
         delegate void writeLogDelegate(string value);
 
         writeLogDelegate wlDelegate;
-        readonly int MaxLogSize = 10000;
+        readonly int MaxLogSize = 10_000;
+        readonly int receiveTimeout = 15_000;
         int logSleep;
         ServerHelp server;
         UsersForm usersForm;
         DBHelper dbHelper;
+        static string settingsPath = Application.StartupPath + "\\settings.json";
 
         public MainForm()
         {
@@ -31,9 +33,26 @@ namespace TCPServer
             logSleep = 300;
             usersForm = null;
             dbHelper = new DBHelper(GetDatabasePath());
-            server = new ServerHelp("127.0.0.1", 8888, (Database)dbHelper, ProcessRequest, 15_000, WriteLog);
+            SetServerParams();
         }
-        
+        void SetServerParams(ProtocolLib.Settings settings)
+        {
+            server = new ServerHelp(settings, dbHelper, ProcessRequest, receiveTimeout, WriteLog);
+        }
+        void SetServerParams()
+        {
+            if (File.Exists(settingsPath))
+            {
+                try
+                {
+                    SetServerParams(DataHelp.DeserializeFromFile<Settings>(settingsPath));
+                    return;
+                }
+                catch (Exception) { }
+                
+            }
+            SetServerParams(new ProtocolLib.Settings());
+        }
         private byte[] ProcessRequest(int sessionId, byte[] data)
         {
             string str = DataHelp.GetString(data);
@@ -63,7 +82,6 @@ namespace TCPServer
                 {
                     WriteLog(ex.Message);
                     server.Stop();
-                    MenuItemEnabled(true);
                 }
             });
             MenuItemEnabled(true);
@@ -128,7 +146,9 @@ namespace TCPServer
 
         private void settings_tsmi_Click(object sender, EventArgs e)
         {
-
+            var settingsForm = new SettingsForm(server.ServerSettings);
+            if (settingsForm.ShowDialog() != DialogResult.OK) return;
+            SetServerParams(settingsForm.settings);
         }
 
         private void button3_Click(object sender, EventArgs e)

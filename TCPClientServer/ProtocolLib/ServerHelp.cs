@@ -16,22 +16,23 @@ namespace ProtocolLib
         IDatabase database;
         Socket tcpListener;
         ConsoleWrite consoleWrite;
-        Registration registration;
         Request request;
-        public uint MaxReceiveSize { get; private set; }
+        public int MaxReceiveSize { get; private set; } = Int32.MaxValue;
         public delegate void ConsoleWrite(string value);
-        public delegate void Registration(Socket tcpClient, byte[] data);
         public delegate byte[] Request(int sessionId, byte[] data);
-        public ServerHelp(string host, int port, IDatabase database, Request request,
-           int receiveTimeout = 15000, ConsoleWrite consoleWrite = null, uint maxReceiveSize = 0) : base(host, port, receiveTimeout)
+        public ServerHelp(Settings serverSettings, IDatabase database, Request request,
+           int receiveTimeout = 15000, ConsoleWrite consoleWrite = null)
+            : base(serverSettings, receiveTimeout)
         {
             this.database = database;
-            //consoleWrite = (string value) => {};
-            this.consoleWrite = consoleWrite == null ? Console.WriteLine : consoleWrite;
+            this.consoleWrite = consoleWrite == null ? (string value) => { } : consoleWrite;
             this.request = request;
-            MaxReceiveSize = maxReceiveSize;
         }
-        public void Start()
+        public void SetMaxReceiveSize(int size)
+        {
+            MaxReceiveSize = size;
+        }
+        public void Start(int maxConnections = (int)SocketOptionName.MaxConnections)
         {
             try
             {
@@ -39,8 +40,8 @@ namespace ProtocolLib
                 database.Connect();
                 using (tcpListener = getSocket())
                 {
-                    tcpListener.Bind(new IPEndPoint(IPAddress.Parse(Host), Port));
-                    tcpListener.Listen((int)SocketOptionName.MaxConnections);
+                    tcpListener.Bind(new IPEndPoint(IPAddress.Parse(ServerSettings.Host), ServerSettings.Port));
+                    tcpListener.Listen(maxConnections);
                     consoleWrite($"Сервер запущен [{tcpListener.LocalEndPoint}]");
                     while (true)
                     {
@@ -225,7 +226,7 @@ namespace ProtocolLib
                 tcpClient.Send(encrypt);
                 // Receive request
                 byte[] buffer = new byte[bufferSize];
-                ReceiveCode code = ReceiveData(tcpClient, out decrypt, buffer, session.Key, Rand);
+                ReceiveCode code = ReceiveData(tcpClient, out decrypt, buffer, session.Key, Rand, MaxReceiveSize);
                 // данные неверные, повреждены и/или неверный hmac пакета 
                 if (code != ReceiveCode.Received)
                 {

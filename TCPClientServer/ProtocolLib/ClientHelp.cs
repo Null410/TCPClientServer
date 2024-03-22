@@ -14,11 +14,12 @@ namespace ProtocolLib
     public class ClientHelp: CSHelp
     {
         public string Device { get; private set; }
-        public ClientHelp(string host, int port, string device,
-            int receiveTimeout = 15000): base(host, port, receiveTimeout)
+        public ClientHelp(Settings serverSettings, string device,int receiveTimeout = 15000) : base(serverSettings, receiveTimeout)
         {
             Device = device;
         }
+        public ClientHelp(string host, int port, string device, int receiveTimeout = 15000) : this(new Settings(host, port), device, receiveTimeout) { }
+
         public AuthCode TryLogin(string login, string password, out byte[] SK, out int sessionId)
         {
             AuthCode authCode;
@@ -28,7 +29,7 @@ namespace ProtocolLib
             {
                 try
                 {
-                    tcpClient.Connect(Host, Port);
+                    tcpClient.Connect(ServerSettings.Host, ServerSettings.Port);
                     byte[] buffer = new byte[bufferSize];
 
                     byte[] HSP = CryptHelp.GetHSP(login, password);
@@ -136,7 +137,7 @@ namespace ProtocolLib
             {
                 try
                 {
-                    tcpClient.Connect(Host, Port);
+                    tcpClient.Connect(ServerSettings.Host, ServerSettings.Port);
                     byte[] buffer = new byte[bufferSize];
                     SendRequestCode(tcpClient, sessionId, SK);
 

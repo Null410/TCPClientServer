@@ -64,7 +64,7 @@
             this.users_tsmi});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(800, 28);
+            this.menuStrip1.Size = new System.Drawing.Size(800, 30);
             this.menuStrip1.TabIndex = 3;
             this.menuStrip1.Text = "menuStrip1";
             // 
@@ -78,7 +78,7 @@
             // users_tsmi
             // 
             this.users_tsmi.Name = "users_tsmi";
-            this.users_tsmi.Size = new System.Drawing.Size(122, 24);
+            this.users_tsmi.Size = new System.Drawing.Size(122, 26);
             this.users_tsmi.Text = "Пользователи";
             this.users_tsmi.Click += new System.EventHandler(this.users_tsmi_Click);
             // 
@@ -86,9 +86,9 @@
             // 
             this.button2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.button2.Enabled = false;
-            this.button2.Location = new System.Drawing.Point(531, 3);
+            this.button2.Location = new System.Drawing.Point(530, 3);
             this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(248, 36);
+            this.button2.Size = new System.Drawing.Size(249, 36);
             this.button2.TabIndex = 2;
             this.button2.Text = "Остановить сервер";
             this.button2.UseVisualStyleBackColor = true;
@@ -99,7 +99,7 @@
             this.button1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.button1.Location = new System.Drawing.Point(3, 3);
             this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(248, 36);
+            this.button1.Size = new System.Drawing.Size(247, 36);
             this.button1.TabIndex = 1;
             this.button1.Text = "Запустить сервер";
             this.button1.UseVisualStyleBackColor = true;
@@ -128,7 +128,7 @@
             // button3
             // 
             this.button3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.button3.Location = new System.Drawing.Point(267, 3);
+            this.button3.Location = new System.Drawing.Point(266, 3);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(248, 36);
             this.button3.TabIndex = 3;

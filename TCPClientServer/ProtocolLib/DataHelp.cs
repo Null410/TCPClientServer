@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace ProtocolLib
@@ -41,6 +43,16 @@ namespace ProtocolLib
         public static int SplitSessionId(ref byte[] data)
         {
             return SplitDataSize(ref data);
+        }
+        public static void SerializeToFile(Object obj, string filePath)
+        {
+            byte[] data = GetBytes(JsonSerializer.Serialize(obj));
+            File.WriteAllBytes(filePath, data);
+        }
+        public static T DeserializeFromFile<T>(string filePath)
+        {
+            string json = GetString(File.ReadAllBytes(filePath));
+            return JsonSerializer.Deserialize<T>(json);
         }
     }
 }

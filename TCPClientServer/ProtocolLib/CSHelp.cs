@@ -15,14 +15,14 @@ namespace ProtocolLib
         protected static readonly int bufferSize = 1024;
         protected static readonly int dataPartSize = bufferSize / 2;
         protected readonly int receiveTimeout;
-        public string Host { get; protected set; }
-        public int Port { get; protected set; }
-        protected CSHelp(string host, int port, int receiveTimeout)
+        public Settings ServerSettings { get; protected set; }
+        protected CSHelp(Settings serverSettings, int receiveTimeout) 
         {
-            Host = host;
-            Port = port;
+            ServerSettings = serverSettings;
             this.receiveTimeout = receiveTimeout;
         }
+        protected CSHelp(string host, int port, int receiveTimeout) : this(new Settings(host, port), receiveTimeout) { }
+
         protected byte[] Receive(Socket tcpClient, byte[] buffer)
         {
             int count = tcpClient.Receive(buffer);
