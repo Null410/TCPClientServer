@@ -24,7 +24,7 @@ namespace TCPServer
         ServerHelp server;
         UsersForm usersForm;
         DBHelper dbHelper;
-        static string settingsPath = Application.StartupPath + "\\settings.json";
+        static string settingsPath = Application.StartupPath + "\\" + Properties.Resources.SettingsFileName;
 
         public MainForm()
         {
@@ -146,7 +146,8 @@ namespace TCPServer
 
         private void settings_tsmi_Click(object sender, EventArgs e)
         {
-            var settingsForm = new SettingsForm(server.ServerSettings);
+            var settingsForm = new 
+                SettingsForm(server.ServerSettings);
             if (settingsForm.ShowDialog() != DialogResult.OK) return;
             SetServerParams(settingsForm.settings);
         }

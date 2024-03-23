@@ -86,7 +86,10 @@ namespace ProtocolLib
                 }
                 finally 
                 {
-                    tcpClient?.Disconnect(false); 
+                    if (tcpClient.Connected)
+                    {
+                        tcpClient.Disconnect(false);
+                    }
                 }
             }
             return authCode;
