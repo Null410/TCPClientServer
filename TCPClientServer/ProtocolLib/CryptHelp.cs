@@ -195,8 +195,6 @@ namespace ProtocolLib
             return DH.DeriveKeyMaterial(CngKey.Import(publicKey, CngKeyBlobFormat.EccPublicBlob));
         }
 
-
-
         public static byte[] EncryptPackage(byte[] data, byte[] SK, byte[] Rs = null)
         {
             byte[] hash = ComputeHash(Rs != null ? DataHelp.CombineArrays(data, Rs) : data);

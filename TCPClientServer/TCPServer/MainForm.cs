@@ -55,8 +55,10 @@ namespace TCPServer
         }
         private byte[] ProcessRequest(int sessionId, byte[] data)
         {
-            string str = DataHelp.GetString(data);
+            /*string str = DataHelp.GetString(data);
             WriteLog(sessionId + " send " + str);
+            return data;*/
+            File.WriteAllBytes("clientFile", data);
             return data;
         }
         void MenuItemEnabled(bool enabled)

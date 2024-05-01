@@ -132,12 +132,13 @@ namespace ProtocolLib
             byte[] toSend = CryptHelp.EncryptAes(Device, SK);
             tcpClient.Send(toSend);
         }
-        public AuthCode Request(int sessionId, byte[] SK, byte[] data, out byte[] responce)
+        public AuthCode Request(int sessionId, byte[] SK, byte[] data, out byte[] responce, int receiveTimeout = 360_000)
         {
             AuthCode authCode;
             responce = null;
             using (var tcpClient = getSocket())
             {
+                tcpClient.ReceiveTimeout = receiveTimeout;
                 try
                 {
                     tcpClient.Connect(ServerSettings.Host, ServerSettings.Port);

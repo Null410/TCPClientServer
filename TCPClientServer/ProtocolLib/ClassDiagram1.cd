@@ -1,0 +1,100 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="ProtocolLib.ClientHelp">
+    <Position X="0.5" Y="1" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAQAAEAAAAQgAABAAAAAAABAAAgAAAACAAAAAAAAA=</HashCode>
+      <FileName>ClientHelp.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ProtocolLib.CryptHelp">
+    <Position X="11.25" Y="0.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>IABAQAQIIAAABJAQAAAAAAAAgCCAAiAAAEABKACQFgI=</HashCode>
+      <FileName>CryptHelp.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ProtocolLib.CSHelp">
+    <Position X="2.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AkAAKAAAAIAIAABAABAAAAgAIAAAAAJQAAAAAAAAAAg=</HashCode>
+      <FileName>CSHelp.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ProtocolLib.DataHelp">
+    <Position X="8.75" Y="3.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAKAAAIAAAAAAAAACBAABAAAAAAAAAAAAACCAAAAQAA=</HashCode>
+      <FileName>DataHelp.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ProtocolLib.DateHelp">
+    <Position X="8.75" Y="0.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAEAAAAAABAAAAIAAAAEAAAAFAAAAAAAACABAAAA=</HashCode>
+      <FileName>DateHelp.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ProtocolLib.ServerHelp">
+    <Position X="4.5" Y="1" Width="1.5" />
+    <NestedTypes>
+      <Delegate Name="ProtocolLib.ServerHelp.ConsoleWrite" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>ServerHelp.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Delegate>
+      <Delegate Name="ProtocolLib.ServerHelp.Request" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>ServerHelp.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Delegate>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>BAAAAAAAACAAAABEABAAAACCAAIQBgAgIgAAEAAEAAA=</HashCode>
+      <FileName>ServerHelp.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ProtocolLib.Settings">
+    <Position X="6.25" Y="1" Width="1.25" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAACAAACAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Settings.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ProtocolLib.User">
+    <Position X="0.5" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>User.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ProtocolLib.Session">
+    <Position X="2.5" Y="5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAA=</HashCode>
+      <FileName>User.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Interface Name="ProtocolLib.IDatabase">
+    <Position X="6.25" Y="3" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAAAAAAAAAAAAAIAAAAAABAABAAAAAAAGAAA=</HashCode>
+      <FileName>IDatabase.cs</FileName>
+    </TypeIdentifier>
+  </Interface>
+  <Enum Name="ProtocolLib.AuthCode">
+    <Position X="7.5" Y="7" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AABQAIAAAAAAAAgAAAAAAAAAAgAAgAAAAAAQAAAACAA=</HashCode>
+      <FileName>CSHelp.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="ProtocolLib.ReceiveCode">
+    <Position X="9.5" Y="7" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAABAAAAAAAAIAAAAAAAAIAAAAAAABAAAAAAAAA=</HashCode>
+      <FileName>CSHelp.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

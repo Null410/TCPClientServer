@@ -63,7 +63,7 @@ namespace TCPClient
             {
                 Close();
             }
-            
+            Close();
         }
         public void ChangeVisible(bool visible, string login)
         {
