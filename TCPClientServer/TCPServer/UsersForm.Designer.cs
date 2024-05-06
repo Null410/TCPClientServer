@@ -50,6 +50,7 @@
             this.sessions_dgv = new System.Windows.Forms.DataGridView();
             this.label7 = new System.Windows.Forms.Label();
             this.id_tb = new System.Windows.Forms.TextBox();
+            this.button1 = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.users_dgv)).BeginInit();
             this.tableLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
@@ -80,7 +81,7 @@
             this.users_dgv.RowHeadersWidth = 51;
             this.users_dgv.RowTemplate.Height = 24;
             this.users_dgv.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.users_dgv.Size = new System.Drawing.Size(236, 434);
+            this.users_dgv.Size = new System.Drawing.Size(236, 464);
             this.users_dgv.TabIndex = 0;
             this.users_dgv.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellDoubleClick);
             // 
@@ -116,7 +117,7 @@
             this.tableLayoutPanel1.Controls.Add(this.add_login_tb, 1, 2);
             this.tableLayoutPanel1.Controls.Add(this.add_password_tb, 1, 4);
             this.tableLayoutPanel1.Controls.Add(this.label3, 0, 0);
-            this.tableLayoutPanel1.Location = new System.Drawing.Point(12, 336);
+            this.tableLayoutPanel1.Location = new System.Drawing.Point(12, 366);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 7;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
@@ -222,7 +223,7 @@
             // 
             this.splitContainer1.Panel2.Controls.Add(this.tableLayoutPanel2);
             this.splitContainer1.Panel2.Controls.Add(this.tableLayoutPanel1);
-            this.splitContainer1.Size = new System.Drawing.Size(816, 490);
+            this.splitContainer1.Size = new System.Drawing.Size(816, 520);
             this.splitContainer1.SplitterDistance = 254;
             this.splitContainer1.TabIndex = 2;
             // 
@@ -230,7 +231,7 @@
             // 
             this.update_b.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.update_b.Location = new System.Drawing.Point(3, 446);
+            this.update_b.Location = new System.Drawing.Point(3, 476);
             this.update_b.MinimumSize = new System.Drawing.Size(0, 35);
             this.update_b.Name = "update_b";
             this.update_b.Size = new System.Drawing.Size(236, 37);
@@ -247,6 +248,7 @@
             this.tableLayoutPanel2.ColumnCount = 2;
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel2.Controls.Add(this.button1, 0, 11);
             this.tableLayoutPanel2.Controls.Add(this.delete_user_b, 0, 10);
             this.tableLayoutPanel2.Controls.Add(this.label6, 0, 6);
             this.tableLayoutPanel2.Controls.Add(this.login_tb, 1, 4);
@@ -258,7 +260,7 @@
             this.tableLayoutPanel2.Enabled = false;
             this.tableLayoutPanel2.Location = new System.Drawing.Point(12, 3);
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
-            this.tableLayoutPanel2.RowCount = 11;
+            this.tableLayoutPanel2.RowCount = 12;
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle());
@@ -270,14 +272,15 @@
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 10F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.tableLayoutPanel2.Size = new System.Drawing.Size(543, 299);
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle());
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(543, 329);
             this.tableLayoutPanel2.TabIndex = 2;
             // 
             // delete_user_b
             // 
             this.tableLayoutPanel2.SetColumnSpan(this.delete_user_b, 2);
             this.delete_user_b.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.delete_user_b.Location = new System.Drawing.Point(3, 261);
+            this.delete_user_b.Location = new System.Drawing.Point(3, 250);
             this.delete_user_b.MinimumSize = new System.Drawing.Size(0, 35);
             this.delete_user_b.Name = "delete_user_b";
             this.delete_user_b.Size = new System.Drawing.Size(537, 35);
@@ -341,12 +344,14 @@
             this.tableLayoutPanel2.SetColumnSpan(this.sessions_dgv, 2);
             this.sessions_dgv.Dock = System.Windows.Forms.DockStyle.Fill;
             this.sessions_dgv.Location = new System.Drawing.Point(3, 131);
+            this.sessions_dgv.MultiSelect = false;
             this.sessions_dgv.Name = "sessions_dgv";
             this.sessions_dgv.ReadOnly = true;
             this.sessions_dgv.RowHeadersVisible = false;
             this.sessions_dgv.RowHeadersWidth = 51;
             this.sessions_dgv.RowTemplate.Height = 24;
-            this.sessions_dgv.Size = new System.Drawing.Size(537, 114);
+            this.sessions_dgv.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.sessions_dgv.Size = new System.Drawing.Size(537, 103);
             this.sessions_dgv.TabIndex = 10;
             // 
             // label7
@@ -371,11 +376,24 @@
             this.id_tb.TabIndex = 7;
             this.id_tb.Text = "-";
             // 
+            // button1
+            // 
+            this.tableLayoutPanel2.SetColumnSpan(this.button1, 2);
+            this.button1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.button1.Location = new System.Drawing.Point(3, 291);
+            this.button1.MinimumSize = new System.Drawing.Size(0, 35);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(537, 35);
+            this.button1.TabIndex = 12;
+            this.button1.Text = "Удалить сессию";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.button1_Click);
+            // 
             // UsersForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(856, 530);
+            this.ClientSize = new System.Drawing.Size(856, 560);
             this.Controls.Add(this.splitContainer1);
             this.MinimumSize = new System.Drawing.Size(874, 577);
             this.Name = "UsersForm";
@@ -421,5 +439,6 @@
         private System.Windows.Forms.Button update_b;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column5;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column6;
+        private System.Windows.Forms.Button button1;
     }
 }

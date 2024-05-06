@@ -69,22 +69,25 @@ namespace TCPServer
             selectedUserId = userId;
             login_tb.Text = login;
             id_tb.Text = userId.ToString();
+            LoadSessions(userId);
+            tableLayoutPanel2.Enabled = true;
+            label4.Text = "Пользователь:";
+        }
+        void LoadSessions(int userId)
+        {
             try
             {
                 var ds = dbHelper.GetUserSessions(userId);
                 sessions_dgv.Columns.Clear();
                 sessions_dgv.DataSource = ds;
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             sessions_dgv.Columns[0].AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader;
             sessions_dgv.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            tableLayoutPanel2.Enabled = true;
-            label4.Text = "Пользователь:";
         }
-
         private void add_user_b_Click(object sender, EventArgs e)
         {
             if (!GetLogin(out string login) || !GetPassword(out string password))
@@ -167,6 +170,22 @@ namespace TCPServer
         private void update_b_Click(object sender, EventArgs e)
         {
             FillUsers();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            if (sessions_dgv.SelectedRows.Count == 0) return;
+            int sessionId =  Convert.ToInt32(sessions_dgv.SelectedRows[0].Cells[0].Value);
+            var result = MessageBox.Show("Удалить данные о выбранной сессии?",
+                "Подвердите действие",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question);
+            if (result != DialogResult.Yes) return;
+            if (!dbHelper.TryDeleteUserSession(sessionId))
+            {
+                MessageBox.Show("Ничего не удалено!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            LoadSessions(selectedUserId);
         }
     }
 }
