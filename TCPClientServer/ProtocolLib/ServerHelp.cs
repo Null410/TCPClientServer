@@ -19,7 +19,7 @@ namespace ProtocolLib
         Request request;
         public int MaxReceiveSize { get; private set; } = Int32.MaxValue;
         public delegate void ConsoleWrite(string value);
-        public delegate byte[] Request(int sessionId, byte[] data);
+        public delegate byte[] Request(int userId, byte[] data);
         public ServerHelp(Settings serverSettings, IDatabase database, Request request,
            int receiveTimeout = 15000, ConsoleWrite consoleWrite = null)
             : base(serverSettings, receiveTimeout)
@@ -207,7 +207,7 @@ namespace ProtocolLib
             try
             {
                 int sessionId = DataHelp.SplitSessionId(ref data);
-                if (!database.TryGetSessionKey(sessionId, out Session session))
+                if (!database.TryGetSessionKey(sessionId, out int userId, out Session session))
                 {
                     tcpClient.Send(GetByteAuthCode(AuthCode.UserNotAuthenticated));
                     return;
@@ -233,10 +233,10 @@ namespace ProtocolLib
                     ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Запрос отклонён! {Enum.GetName(typeof(ReceiveCode), code)}" );
                     return;
                 }
-                byte[] responce = request(session.Id, decrypt);
+                byte[] responce = request(userId, decrypt);
                 SendData(tcpClient, session.Key, responce != null ? responce : new byte[0]);
             }
-            catch (CryptographicException e)
+            catch (CryptographicException)
             {
                 return;
             }

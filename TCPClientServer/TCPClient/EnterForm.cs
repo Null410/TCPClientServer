@@ -158,6 +158,7 @@ namespace TCPClient
             if (sessionInfo != null)
             {
                 ClientHelp client = new ClientHelp(settings, getDevice(), receiveTimeout);
+//проверка актуальности ключа уже здесь client.Request
                 ShowMain(client, sessionInfo);
             }
         }

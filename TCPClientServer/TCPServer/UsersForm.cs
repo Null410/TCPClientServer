@@ -4,10 +4,12 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Xml;
 
 namespace TCPServer
 {
@@ -33,7 +35,7 @@ namespace TCPServer
         {
             try
             {
-                var ds = dbHelper.GetUsers();
+                DataTable ds = dbHelper.GetUsers();
                 users_dgv.Columns.Clear();
                 users_dgv.DataSource = ds;
                 users_dgv.Columns[0].AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader;

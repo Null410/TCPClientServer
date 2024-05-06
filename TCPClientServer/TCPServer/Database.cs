@@ -120,13 +120,14 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@HSP", HSP);
             return cmd.ExecuteNonQuery() > 0;
         }
-        public bool TryGetSessionKey(int sessionId, out Session session)
+        public bool TryGetSessionKey(int sessionId, out int userId, out Session session)
         {
             var sql = "SELECT user_id, add_date, session_key" +
                 " FROM sessions" +
                 " WHERE id=@sessionId";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@sessionId", sessionId);
+            userId = -1;
             session = null;
             try
             {
@@ -136,9 +137,9 @@ namespace TCPServer
                     { 
                         if (DateHelp.TryGetDateFromStr(reader.GetString(1), dateFormat, out DateTime date))
                         {
-                            int id = reader.GetInt32(0);
+                            userId = reader.GetInt32(0);
                             byte[] SK = reader.GetSqlBinary(2).Value;
-                            session = new Session(id, SK, date);
+                            session = new Session(sessionId, SK, date);
                         }
                     }
                     reader.Close();
