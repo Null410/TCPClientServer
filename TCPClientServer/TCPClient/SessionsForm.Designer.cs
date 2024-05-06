@@ -66,7 +66,6 @@
             this.sessions_dgv.StandardTab = true;
             this.sessions_dgv.TabIndex = 11;
             this.sessions_dgv.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.sessions_dgv_DataBindingComplete);
-            this.sessions_dgv.RowPrePaint += new System.Windows.Forms.DataGridViewRowPrePaintEventHandler(this.sessions_dgv_RowPrePaint);
             this.sessions_dgv.SelectionChanged += new System.EventHandler(this.sessions_dgv_SelectionChanged);
             // 
             // update_b

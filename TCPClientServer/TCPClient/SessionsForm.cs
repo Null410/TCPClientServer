@@ -63,19 +63,6 @@ namespace TCPClient
             }
             dataTable.AcceptChanges();
         }
-
-        private void sessions_dgv_RowPrePaint(object sender, DataGridViewRowPrePaintEventArgs e)
-        {
-            /*if (Convert.ToInt32(sessions_dgv.Rows[e.RowIndex].Cells[0].Value) == sessionHelp.sessionInfo.Id)
-            {
-                DataGridViewRow row = sessions_dgv.Rows[e.RowIndex];
-                add_date_l.Text = row.Cells[1].Value.ToString();
-                device_l.Text = row.Cells[2].Value.ToString();
-                app_l.Text = row.Cells[3].Value.ToString();
-                row.DefaultCellStyle.BackColor = Color.LightGreen;
-            }*/
-        }
-        //void SetCurrent();
         private void update_b_Click(object sender, EventArgs e)
         {
             LoadSessions();
