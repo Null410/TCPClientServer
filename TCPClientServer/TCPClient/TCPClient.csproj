@@ -93,7 +93,14 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <Compile Include="SessionHelp.cs" />
     <Compile Include="SessionInfo.cs" />
+    <Compile Include="SessionsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SessionsForm.Designer.cs">
+      <DependentUpon>SessionsForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="UserInfo.cs" />
     <EmbeddedResource Include="EnterForm.resx">
       <DependentUpon>EnterForm.cs</DependentUpon>
@@ -106,6 +113,9 @@
       <SubType>Designer</SubType>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Include="SessionsForm.resx">
+      <DependentUpon>SessionsForm.cs</DependentUpon>
+    </EmbeddedResource>
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
@@ -115,6 +125,10 @@
     <ProjectReference Include="..\ProtocolLib\ProtocolLib.csproj">
       <Project>{CE91C2E7-00C4-46B8-9A6D-19253F7CF507}</Project>
       <Name>ProtocolLib</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\RequestLib\RequestLib.csproj">
+      <Project>{C6CD2EFE-6FD6-412C-9FC2-EF894EAC974A}</Project>
+      <Name>RequestLib</Name>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

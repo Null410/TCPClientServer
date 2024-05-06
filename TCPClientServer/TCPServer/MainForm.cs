@@ -1,4 +1,5 @@
 ﻿using ProtocolLib;
+using RequestLib;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -55,11 +56,27 @@ namespace TCPServer
         }
         private byte[] ProcessRequest(int sessionId, byte[] data)
         {
+            byte[] responce = null;
+            var code = RequestHelp.GetCodeFromRequestBytes(data, out byte[] request);
+            switch (code)
+            {
+                case QueryCode.SessionList:
+                    string toSend = RequestHelp.DataTableToXMLString(dbHelper.GetAllSessions(sessionId));
+                    responce = DataHelp.GetBytes(toSend);
+                    break;
+                case QueryCode.DeleteSession:
+                    responce = BitConverter.GetBytes(dbHelper.TryDeleteUserSession(sessionId));
+                    break;
+                case QueryCode.SendFile:
+                    //File.WriteAllBytes("clientFile", request);
+                    responce = request;
+                    break;
+            }
             /*string str = DataHelp.GetString(data);
             WriteLog(sessionId + " send " + str);
             return data;*/
-            File.WriteAllBytes("clientFile", data);
-            return data;
+            //File.WriteAllBytes("clientFile", data);
+            return responce;
         }
         void MenuItemEnabled(bool enabled)
         {

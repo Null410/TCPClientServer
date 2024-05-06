@@ -16,10 +16,11 @@ using System.Xml.Serialization;
 
 namespace TCPClient
 {
-    public partial class EnterForm : Form
+    internal partial class EnterForm : Form
     {
         Settings settings;
         SessionInfo sessionInfo;
+        MainForm mainForm;
         static public string settingsPath = Application.StartupPath + "\\" + Properties.Resources.SettingsFileName;
         static public string sessionInfoPath = Application.StartupPath + "\\" + Properties.Resources.SessionFileName;
         readonly int receiveTimeout = 15_000;
@@ -54,16 +55,27 @@ namespace TCPClient
             DataHelp.SerializeToFile(settings, settingsPath);
             return settings;
         }
+        public static void DeleteSessionInfo()
+        {
+            if (File.Exists(sessionInfoPath))
+            {
+                File.Delete(sessionInfoPath);
+            }
+        }
 
         void ShowMain(ClientHelp client, SessionInfo sessionInfo)
         {
-            MainForm mainForm = new MainForm(client, sessionInfo);
+            SessionHelp sessionHelp = new SessionHelp(client, sessionInfo);
+            mainForm = new MainForm(sessionHelp);
+            login_tb.Clear();
+            password_tb.Clear();
             Hide();
-            if (mainForm.ShowDialog() != DialogResult.OK)
+            if (mainForm.ShowDialog() != DialogResult.Abort)
             {
                 Close();
+                return;
             }
-            Close();
+            Show();
         }
         public void ChangeVisible(bool visible, string login)
         {

@@ -1,4 +1,5 @@
 ﻿using ProtocolLib;
+using RequestLib;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -12,16 +13,13 @@ using System.Windows.Forms;
 
 namespace TCPClient
 {
-    public partial class MainForm : Form
+    internal partial class MainForm : Form
     {
-        ClientHelp client;
-        SessionInfo sessionInfo;
-        //public delegate EnterVisible enterVisible();
-        public MainForm(ClientHelp client, SessionInfo sessionInfo)
+        SessionHelp sessionHelp;
+        public MainForm(SessionHelp sessionHelp)
         {
             InitializeComponent();
-            this.client = client;
-            this.sessionInfo = sessionInfo;
+            this.sessionHelp = sessionHelp;
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -35,9 +33,24 @@ namespace TCPClient
                 }
                 bytes = File.ReadAllBytes(openFileDialog.FileName);
             }
-            client.Request(sessionInfo.Id, sessionInfo.Key, bytes, out byte[] responce);
-            File.WriteAllBytes("serverResponce", responce);
+            byte[] request = RequestHelp.AddCode(bytes, QueryCode.SendFile);
+            var authCode = sessionHelp.Request(request, out byte[] responce);
+            var queryCode = RequestHelp.GetCodeFromRequestBytes(responce, out byte[] value);
+            
+            File.WriteAllBytes("serverResponce", value);
             MessageBox.Show("Всё");
+        }
+        public void CloseForm()
+        {
+            DialogResult = DialogResult.Abort;
+        }
+        private void button2_Click(object sender, EventArgs e)
+        {
+            var dialogResult = new SessionsForm(sessionHelp).ShowDialog();
+            if (dialogResult == DialogResult.Abort)
+            {
+                DialogResult = DialogResult.Abort;
+            }
         }
     }
 }

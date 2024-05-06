@@ -188,6 +188,7 @@ namespace ProtocolLib
             return BitConverter.ToInt32(byteSize, 0);
         }
     }
+    
     public enum AuthCode
     {
         Login,

@@ -207,7 +207,7 @@ namespace ProtocolLib
             try
             {
                 int sessionId = DataHelp.SplitSessionId(ref data);
-                if (!database.TryGetSessionKey(sessionId, out int userId, out Session session))
+                if (!database.TryGetSessionKey(sessionId, out Session session))
                 {
                     tcpClient.Send(GetByteAuthCode(AuthCode.UserNotAuthenticated));
                     return;
@@ -233,8 +233,10 @@ namespace ProtocolLib
                     ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Запрос отклонён! {Enum.GetName(typeof(ReceiveCode), code)}" );
                     return;
                 }
-                byte[] responce = request(userId, decrypt);
+                byte[] responce = request(session.Id, decrypt);
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Запрос принят!");
                 SendData(tcpClient, session.Key, responce != null ? responce : new byte[0]);
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Ответ отправлен!");
             }
             catch (CryptographicException)
             {

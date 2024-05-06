@@ -106,6 +106,10 @@
       <Project>{CE91C2E7-00C4-46B8-9A6D-19253F7CF507}</Project>
       <Name>ProtocolLib</Name>
     </ProjectReference>
+    <ProjectReference Include="..\RequestLib\RequestLib.csproj">
+      <Project>{C6CD2EFE-6FD6-412C-9FC2-EF894EAC974A}</Project>
+      <Name>RequestLib</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -27,6 +27,21 @@ namespace TCPServer
         {
             return connection != null && connection.State == ConnectionState.Open;
         }
+        public DataTable GetAllSessions(int sessionId)
+        {
+            DataSet ds = new DataSet();
+            var sql = "SELECT id, add_date \"Дата (UTC)\", device \"Устройство\", app \"Приложение\"" +
+                " FROM sessions" +
+                " WHERE user_id = (SELECT user_id FROM sessions WHERE id = @session_id)" +
+                " ORDER BY add_date";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@session_id", sessionId);
+            using (var da = new SqlDataAdapter(cmd))
+            {
+                da.Fill(ds);
+            }
+            return ds.Tables[0];
+        }
         public DataTable GetUserSessions(int userId)
         {
             DataSet ds = new DataSet();
@@ -46,6 +61,13 @@ namespace TCPServer
             var sql = "DELETE FROM users WHERE id = @id";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@id", userId);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        public bool TryDeleteUserSession(int sessionId)
+        {
+            var sql = "DELETE FROM sessions WHERE id = @id";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@id", sessionId);
             return cmd.ExecuteNonQuery() > 0;
         }
     }
