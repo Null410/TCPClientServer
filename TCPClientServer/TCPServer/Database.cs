@@ -10,6 +10,7 @@ namespace TCPServer
         protected readonly string dateFormat = "yyyy-MM-dd HH:mm:ss";
         protected readonly char split = ':';
         protected SqlConnection connection;
+        protected double changeSK = new TimeSpan(1, 0, 0, 0).TotalSeconds;
         string dbFileName;
         public Database(string fileName)
         {
@@ -75,6 +76,18 @@ namespace TCPServer
                 throw ex;
             }           
         }
+        public bool TryUpdateSessionKey(int sessionId, DateTime dateUtc, byte[] key)
+        {
+            var sql = "UPDATE sessions" +
+                " SET add_date = @date," +
+                " session_key = @key" +
+                " WHERE id = @sessionId;";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@date", DateHelp.GetStrFromDate(dateUtc, dateFormat));
+            cmd.Parameters.AddWithValue("@sessionId", sessionId);
+            cmd.Parameters.AddWithValue("@key", key);
+            return cmd.ExecuteNonQuery() > 0;
+        }
         void deleteSession(int userId, string[] deviceApp, SqlTransaction transaction)
         {
             var sql = "DELETE FROM sessions" +
@@ -120,14 +133,16 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@HSP", HSP);
             return cmd.ExecuteNonQuery() > 0;
         }
-        public bool TryGetSessionKey(int sessionId, out Session session)
+        public bool TryGetSessionKey(int sessionId, out Session session, out bool needChange)
         {
             var sql = "SELECT add_date, session_key" +
                 " FROM sessions" +
-                " WHERE id=@sessionId";
+                " WHERE id=@sessionId" 
+                + " AND DATEDIFF(day, add_date, GETUTCDATE()) < 3";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@sessionId", sessionId);
             session = null;
+            needChange = false;
             try
             {
                 using (var reader = cmd.ExecuteReader())
@@ -138,6 +153,7 @@ namespace TCPServer
                         {
                             byte[] SK = reader.GetSqlBinary(1).Value;
                             session = new Session(sessionId, SK, date);
+                            needChange = DateHelp.CompareTime(date, DateTime.Now, changeSK);
                         }
                     }
                     reader.Close();

@@ -34,10 +34,11 @@ namespace ProtocolLib
         /// <param name="HSP">Представление пароля</param>
         /// <returns>Значение true, если пользователь добавлен, иначе - false</returns>
         bool TryAddUser(string login, byte[] HSP);
-        bool TryGetSessionKey(int sessionId, out Session session);
+        bool TryGetSessionKey(int sessionId, out Session session, out bool needChange);
         /// <summary>
         /// Отключение от БД
         /// </summary>
+        bool TryUpdateSessionKey(int sessionId, DateTime dateUtc, byte[] key);
         void Disconnect();
     }
 }

@@ -19,12 +19,13 @@ namespace ProtocolLib
         static readonly int aesByteBlockSize = aesBlockSize / 8;
         static readonly int aesKeySize = 256;
         internal static readonly int AesByteKeySize = aesKeySize / 8;
+        internal static readonly int RByteSize = AesByteKeySize;
         internal static readonly int IterationsMin = 10_000;
         static readonly int IterationsMax = 100_000;
         static readonly int publicKeyByteSize = 72;
         internal static void GetRandomBytes(out byte[] bytes)
         {
-            bytes = new byte[AesByteKeySize];
+            bytes = new byte[RByteSize];
             using (var rngCsp = new RNGCryptoServiceProvider())
             {
                 rngCsp.GetBytes(bytes);

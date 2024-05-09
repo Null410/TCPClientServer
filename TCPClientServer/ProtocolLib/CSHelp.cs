@@ -157,7 +157,7 @@ namespace ProtocolLib
             }
             if (!CryptHelp.CheckDecryptPackage(package, SK, out data, Rs))
             {
-                return ReceiveCode.WrongPackageHMAC;
+                return ReceiveCode.WrongPackageHASH;
             }
             return ReceiveCode.Received;
         }
@@ -187,6 +187,13 @@ namespace ProtocolLib
             tcpSocket.Receive(byteSize, offset:0, byteSize.Length, SocketFlags.None);
             return BitConverter.ToInt32(byteSize, 0);
         }
+        protected void SplitChangeRequest(byte[] data, out byte[] R, out byte[] value)
+        {
+            R = new byte[CryptHelp.RByteSize];
+            Array.Copy(data, R, R.Length);
+            value = new byte[data.Length - R.Length];
+            Array.Copy(data, value.Length, value, 0, value.Length);
+        }
     }
     
     public enum AuthCode
@@ -200,13 +207,15 @@ namespace ProtocolLib
         UserNotAuthenticated,
 
         ServerWrongData,
-        ServerNotAuthenticated
+        ServerNotAuthenticated,
+
+        ChangeSessionKey
     }
     public enum ReceiveCode
     {
         Received,
         WrongPackageSize,
-        WrongPackageHMAC,
+        WrongPackageHASH,
         WrongDataLength
     }
 }

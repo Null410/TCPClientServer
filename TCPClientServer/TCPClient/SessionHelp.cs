@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace TCPClient
 {
@@ -21,12 +22,29 @@ namespace TCPClient
         }
         public AuthCode Request(byte[] request, out byte[] responce)
         {
-            return clientHelp.Request(sessionInfo.Id, sessionInfo.Key, request, out responce);
+            AuthCode authCode = clientHelp.Request(sessionInfo.Id, sessionInfo.Key, request, out responce);
+            if (authCode != AuthCode.ChangeSessionKey)
+            {
+                return authCode;
+            }
+            byte[] SK = new byte[sessionInfo.Key.Length];
+            Array.Copy(sessionInfo.Key, SK, SK.Length);
+            authCode = clientHelp.ChangeSessionKey(sessionInfo.Id, ref SK);
+            if (authCode == AuthCode.Success)
+            {
+                sessionInfo.ChangeSessionKey(SK);
+                if (!EnterForm.TrySaveSessionKey(sessionInfo))
+                {
+                    MessageBox.Show("Ошибка сохранения ключа!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                authCode = Request(request, out responce);
+            }
+            return authCode;
         }
         public AuthCode Request(QueryCode code, out byte[] responce)
         {
             byte[] request = RequestHelp.GetBytesCode(code);
-            return clientHelp.Request(sessionInfo.Id, sessionInfo.Key, request, out responce);
+            return Request(request, out responce);
         }
         static public bool IsUserFault(AuthCode code)
         {

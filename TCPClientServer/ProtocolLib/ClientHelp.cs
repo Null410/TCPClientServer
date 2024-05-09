@@ -117,9 +117,9 @@ namespace ProtocolLib
         }
         void GetRsParams(byte[] Rs, out byte[] salt, out int iterations)
         {
-            salt = new byte[CryptHelp.AesByteKeySize];
+            salt = new byte[CryptHelp.RByteSize];
             Array.Copy(Rs, salt, salt.Length);
-            byte[] i = new byte[Rs.Length - CryptHelp.AesByteKeySize];
+            byte[] i = new byte[Rs.Length - CryptHelp.RByteSize];
             Array.Copy(Rs, salt.Length, i, 0, i.Length);
             iterations = BitConverter.ToInt32(i, 0);
             if (iterations < CryptHelp.IterationsMin)
@@ -147,9 +147,10 @@ namespace ProtocolLib
 
                     byte[] answer = Receive(tcpClient, buffer);
                     GetAuthCode(ref answer, out authCode);
-                    // сессия не найдена или ключ просрочен
+                    
                     if (authCode != AuthCode.Success)
                     {
+                        // сессия не найдена или ключ просрочен
                         return authCode;
                     }
                     byte[] Rs = CryptHelp.DecryptAesToBytes(answer, SK);
@@ -176,6 +177,32 @@ namespace ProtocolLib
             }
             return authCode;
         }
+        public AuthCode ChangeSessionKey(int sessionId, ref byte[] SK)
+        {
+            AuthCode authCode;
+            using (var tcpClient = getSocket())
+            {
+                CryptHelp.GetRandomBytes(out byte[] Rc);
+                SendChangeCode(tcpClient, sessionId, Rc, SK);
+                byte[] buffer = new byte[bufferSize];
+                byte[] encrypt = Receive(tcpClient, buffer);
+                if (!CryptHelp.CheckDecryptPackage(encrypt, SK, out byte[] decrypt, Rc))
+                {
+                    return AuthCode.ServerNotAuthenticated;
+                }
+                SplitChangeRequest(decrypt, out byte[] Rs, out byte[] serverPK);
+                ECDiffieHellmanCng DH = CryptHelp.GetDH();
+                byte[] PK = DH.PublicKey.ToByteArray();
+                tcpClient.Send(CryptHelp.EncryptPackage(PK, SK, Rs));
+                byte[] request = Receive(tcpClient, buffer);
+                GetAuthCode(ref request, out authCode);
+                if (authCode == AuthCode.Success)
+                {
+                    SK = CryptHelp.GetSharedSecret(DH, serverPK);
+                }
+            }
+            return authCode;
+        }
 
         void SendRequestCode(Socket tcpClient, int sessionId, byte[] SK)
         {
@@ -185,6 +212,14 @@ namespace ProtocolLib
             AddAuthCode(ref toSend, AuthCode.Request);
             tcpClient.Send(toSend);
         }
-        
+        void SendChangeCode(Socket tcpClient, int sessionId, byte[] Rc, byte[] SK)
+        {
+            byte[] date = DateHelp.GetUtcBytes(DateTime.Now);
+            //id,Rc,TS
+            byte[] toEncrypt = AddTimestamp(DataHelp.CombineArrays(BitConverter.GetBytes(sessionId), Rc));
+            byte[] toSend = CryptHelp.EncryptAes(toEncrypt, SK);
+            AddAuthCode(ref toSend, AuthCode.ChangeSessionKey);
+            tcpClient.Send(toSend);
+        }
     }
 }

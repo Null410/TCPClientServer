@@ -15,6 +15,10 @@ namespace ProtocolLib
         public readonly static int dateSize = dateFormat.Length;*/
         public static bool CompareTime(DateTime utcDate, DateTime currentDate, bool isCurrentUtc = false)
         {
+            return CompareTime(utcDate, currentDate, epsSeconds, isCurrentUtc);
+        }
+        public static bool CompareTime(DateTime utcDate, DateTime currentDate, double epsSeconds, bool isCurrentUtc = false)
+        {
             if (!isCurrentUtc)
             {
                 currentDate = GetUniversalDateTime(currentDate);

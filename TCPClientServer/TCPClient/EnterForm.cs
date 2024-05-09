@@ -18,6 +18,7 @@ namespace TCPClient
 {
     internal partial class EnterForm : Form
     {
+        static bool saveSK = true;
         Settings settings;
         SessionInfo sessionInfo;
         MainForm mainForm;
@@ -123,13 +124,10 @@ namespace TCPClient
             if (code == AuthCode.Success)
             {
                 SessionInfo sessionInfo = new SessionInfo(login, sessionId, SK);
-                if (checkBox2.Checked)
+                saveSK = checkBox2.Checked;
+                if (saveSK)
                 {
-                    try
-                    {
-                        DataHelp.SerializeToFile(sessionInfo, sessionInfoPath);
-                    }
-                    catch (Exception)
+                    if (!TrySaveSessionKey(sessionInfo))
                     {
                         MessageBox.Show("Данные не сохранены!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
@@ -140,6 +138,18 @@ namespace TCPClient
             {
                 MessageBox.Show(explainAuthCode(code), "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+        public static bool TrySaveSessionKey(SessionInfo sessionInfo)
+        {
+            try
+            {
+                DataHelp.SerializeToFile(sessionInfo, sessionInfoPath);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            return true;
         }
         string explainAuthCode(AuthCode authCode)
         {

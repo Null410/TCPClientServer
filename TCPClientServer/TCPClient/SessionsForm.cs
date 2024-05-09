@@ -117,11 +117,20 @@ namespace TCPClient
                 byte[] request = RequestHelp.AddCode(BitConverter.GetBytes(sessionId),
                    QueryCode.DeleteSession);
                 var authCode = sessionHelp.Request(request, out byte[] responce);
-                if (SessionHelp.IsUserFault(authCode))
+                if (authCode != AuthCode.Success)
                 {
-                    DialogResult = DialogResult.Abort;
+                    if (SessionHelp.IsUserFault(authCode))
+                    {
+                        DialogResult = DialogResult.Abort;
+                    }
+                    else
+                    {
+                        MessageBox.Show("Ошибка при выполнении запроса!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        LoadSessions();
+                    }
                     return false;
                 }
+                
                 if (!BitConverter.ToBoolean(responce, 0))
                 {
                     LoadSessions();
