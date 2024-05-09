@@ -153,7 +153,7 @@ namespace TCPServer
                         {
                             byte[] SK = reader.GetSqlBinary(1).Value;
                             session = new Session(sessionId, SK, date);
-                            needChange = DateHelp.CompareTime(date, DateTime.Now, changeSK);
+                            needChange = !DateHelp.CompareTime(date, DateTime.Now, changeSK);
                         }
                     }
                     reader.Close();

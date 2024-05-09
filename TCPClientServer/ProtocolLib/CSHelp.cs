@@ -187,12 +187,12 @@ namespace ProtocolLib
             tcpSocket.Receive(byteSize, offset:0, byteSize.Length, SocketFlags.None);
             return BitConverter.ToInt32(byteSize, 0);
         }
-        protected void SplitChangeRequest(byte[] data, out byte[] R, out byte[] value)
+        protected void SplitChangeRequest(byte[] data, out byte[] value, out byte[] R)
         {
             R = new byte[CryptHelp.RByteSize];
-            Array.Copy(data, R, R.Length);
             value = new byte[data.Length - R.Length];
-            Array.Copy(data, value.Length, value, 0, value.Length);
+            Array.Copy(data, value.Length, R, 0, R.Length);
+            Array.Copy(data, value, value.Length);
         }
     }
     

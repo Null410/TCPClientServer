@@ -182,6 +182,7 @@ namespace ProtocolLib
             AuthCode authCode;
             using (var tcpClient = getSocket())
             {
+                tcpClient.Connect(ServerSettings.Host, ServerSettings.Port);
                 CryptHelp.GetRandomBytes(out byte[] Rc);
                 SendChangeCode(tcpClient, sessionId, Rc, SK);
                 byte[] buffer = new byte[bufferSize];
@@ -190,7 +191,7 @@ namespace ProtocolLib
                 {
                     return AuthCode.ServerNotAuthenticated;
                 }
-                SplitChangeRequest(decrypt, out byte[] Rs, out byte[] serverPK);
+                SplitChangeRequest(decrypt, out byte[] serverPK, out byte[] Rs);
                 ECDiffieHellmanCng DH = CryptHelp.GetDH();
                 byte[] PK = DH.PublicKey.ToByteArray();
                 tcpClient.Send(CryptHelp.EncryptPackage(PK, SK, Rs));
@@ -216,8 +217,8 @@ namespace ProtocolLib
         {
             byte[] date = DateHelp.GetUtcBytes(DateTime.Now);
             //id,Rc,TS
-            byte[] toEncrypt = AddTimestamp(DataHelp.CombineArrays(BitConverter.GetBytes(sessionId), Rc));
-            byte[] toSend = CryptHelp.EncryptAes(toEncrypt, SK);
+            byte[] toEncrypt = AddTimestamp(Rc);
+            byte[] toSend = DataHelp.CombineArrays(BitConverter.GetBytes(sessionId), CryptHelp.EncryptAes(toEncrypt, SK));
             AddAuthCode(ref toSend, AuthCode.ChangeSessionKey);
             tcpClient.Send(toSend);
         }

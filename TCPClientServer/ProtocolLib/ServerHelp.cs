@@ -216,18 +216,21 @@ namespace ProtocolLib
                 tcpClient.Send(GetByteAuthCode(AuthCode.UserNotAuthenticated));
                 return;
             };
-            byte[] decrypt = CryptHelp.DecryptAesToBytes(data, session.Key);
-            if (!CheckTimestamp(decrypt))
-            {
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
-                return;
-            }
+            
             if (needChange)
             {
                 ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Уведомление о смене ключа");
                 tcpClient.Send(GetByteAuthCode(AuthCode.ChangeSessionKey));
                 return;
             }
+
+            byte[] decrypt = CryptHelp.DecryptAesToBytes(data, session.Key);
+            if (!CheckTimestamp(decrypt))
+            {
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
+                return;
+            }
+            
 
             // Send random bytes
             CryptHelp.GetRandomBytes(out byte[] Rand);
@@ -260,7 +263,7 @@ namespace ProtocolLib
                 return;
             };
             byte[] decrypt = CryptHelp.DecryptAesToBytes(data, session.Key);
-            SplitChangeRequest(decrypt, out byte[] Rc, out byte[] TS);
+            SplitChangeRequest(decrypt, out byte[] TS, out byte[] Rc);
             if (!CheckTimestamp(TS))
             {
                 ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
@@ -270,7 +273,7 @@ namespace ProtocolLib
             ECDiffieHellmanCng DH = CryptHelp.GetDH();
             byte[] PK = DH.PublicKey.ToByteArray();
             CryptHelp.GetRandomBytes(out byte[] Rs);
-            data = DataHelp.CombineArrays(Rs, PK);
+            data = DataHelp.CombineArrays(PK, Rs);
             byte[] encrypt = CryptHelp.EncryptPackage(data, session.Key, Rc);
 
             //AddAuthCode(ref encrypt, AuthCode.Success);

@@ -16,7 +16,7 @@ namespace TCPClient
         }
         public void ChangeSessionKey(byte[] key)
         {
-            Array.Copy(this.Key, key, this.Key.Length); 
+            Array.Copy(key, Key, Key.Length); 
         }
     }
 }
