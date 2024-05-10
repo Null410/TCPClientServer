@@ -210,90 +210,106 @@ namespace ProtocolLib
         }
         void ProcessRequest(Socket tcpClient, byte[] data)
         {
-            int sessionId = DataHelp.SplitSessionId(ref data);
-            if (!database.TryGetSessionKey(sessionId, out Session session, out bool needChange))
+            try
             {
+                int sessionId = DataHelp.SplitSessionId(ref data);
+                if (!database.TryGetSessionKey(sessionId, out Session session, out bool needChange))
+                {
+                    tcpClient.Send(GetByteAuthCode(AuthCode.UserNotAuthenticated));
+                    return;
+                };
+
+                if (needChange)
+                {
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Уведомление о смене ключа");
+                    tcpClient.Send(GetByteAuthCode(AuthCode.ChangeSessionKey));
+                    return;
+                }
+
+                byte[] decrypt = CryptHelp.DecryptAesToBytes(data, session.Key);
+                if (!CheckTimestamp(decrypt))
+                {
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
+                    return;
+                }
+
+
+                // Send random bytes
+                CryptHelp.GetRandomBytes(out byte[] Rand);
+                byte[] encrypt = CryptHelp.EncryptAes(Rand, session.Key);
+                AddAuthCode(ref encrypt, AuthCode.Success);
+                tcpClient.Send(encrypt);
+
+                // Receive request
+                byte[] buffer = new byte[bufferSize];
+                ReceiveCode code = ReceiveData(tcpClient, out decrypt, buffer, session.Key, Rand, MaxReceiveSize);
+                // данные неверные, повреждены и/или неверный hmac пакета 
+                if (code != ReceiveCode.Received)
+                {
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Запрос отклонён! {Enum.GetName(typeof(ReceiveCode), code)}");
+                    return;
+                }
+                byte[] responce = request(session.Id, decrypt);
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Запрос принят!");
+                SendData(tcpClient, session.Key, responce != null ? responce : new byte[0]);
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Ответ отправлен!");
+            }
+            catch (CryptographicException)
+            {
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Запрос отклонён: пользователь не аутентифицирован!");
                 tcpClient.Send(GetByteAuthCode(AuthCode.UserNotAuthenticated));
-                return;
-            };
-            
-            if (needChange)
-            {
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Уведомление о смене ключа");
-                tcpClient.Send(GetByteAuthCode(AuthCode.ChangeSessionKey));
-                return;
             }
-
-            byte[] decrypt = CryptHelp.DecryptAesToBytes(data, session.Key);
-            if (!CheckTimestamp(decrypt))
-            {
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
-                return;
-            }
-            
-
-            // Send random bytes
-            CryptHelp.GetRandomBytes(out byte[] Rand);
-            byte[] encrypt = CryptHelp.EncryptAes(Rand, session.Key);
-            AddAuthCode(ref encrypt, AuthCode.Success);
-            tcpClient.Send(encrypt);
-
-            // Receive request
-            byte[] buffer = new byte[bufferSize];
-            ReceiveCode code = ReceiveData(tcpClient, out decrypt, buffer, session.Key, Rand, MaxReceiveSize);
-            // данные неверные, повреждены и/или неверный hmac пакета 
-            if (code != ReceiveCode.Received)
-            {
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Запрос отклонён! {Enum.GetName(typeof(ReceiveCode), code)}");
-                return;
-            }
-            byte[] responce = request(session.Id, decrypt);
-            ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Запрос принят!");
-            SendData(tcpClient, session.Key, responce != null ? responce : new byte[0]);
-            ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Ответ отправлен!");
         }
         void ProcessChange(Socket tcpClient, byte[] data, byte[] buffer)
         {
-            int sessionId = DataHelp.SplitSessionId(ref data);
-            if (!database.TryGetSessionKey(sessionId, out Session session, out bool needChange)
-                || !needChange)
+            try
             {
-                //tcpClient.Send(GetByteAuthCode(AuthCode.UserNotAuthenticated));
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Запрос на смену ключа отклонён");
-                return;
-            };
-            byte[] decrypt = CryptHelp.DecryptAesToBytes(data, session.Key);
-            SplitChangeRequest(decrypt, out byte[] TS, out byte[] Rc);
-            if (!CheckTimestamp(TS))
-            {
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
-                return;
-            }
+                int sessionId = DataHelp.SplitSessionId(ref data);
+                if (!database.TryGetSessionKey(sessionId, out Session session, out bool needChange)
+                    || !needChange)
+                {
+                    tcpClient.Send(GetByteAuthCode(AuthCode.UserNotFound));
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Запрос на смену ключа отклонён");
+                    return;
+                };
+                byte[] decrypt = CryptHelp.DecryptAesToBytes(data, session.Key);
+                SplitChangeRequest(decrypt, out byte[] TS, out byte[] Rc);
+                if (!CheckTimestamp(TS))
+                {
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
+                    return;
+                }
 
-            ECDiffieHellmanCng DH = CryptHelp.GetDH();
-            byte[] PK = DH.PublicKey.ToByteArray();
-            CryptHelp.GetRandomBytes(out byte[] Rs);
-            data = DataHelp.CombineArrays(PK, Rs);
-            byte[] encrypt = CryptHelp.EncryptPackage(data, session.Key, Rc);
+                ECDiffieHellmanCng DH = CryptHelp.GetDH();
+                byte[] PK = DH.PublicKey.ToByteArray();
+                CryptHelp.GetRandomBytes(out byte[] Rs);
+                data = DataHelp.CombineArrays(PK, Rs);
+                byte[] encrypt = CryptHelp.EncryptPackage(data, session.Key, Rc);
 
-            //AddAuthCode(ref encrypt, AuthCode.Success);
-            tcpClient.Send(encrypt);
-            data = Receive(tcpClient, buffer);
-            if (!CryptHelp.CheckDecryptPackage(data, session.Key, out byte[] userPK, Rs))
-            {
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Запрос отклонён: неверный код аутентификации");
-                return;
+                //AddAuthCode(ref encrypt, AuthCode.Success);
+                tcpClient.Send(encrypt);
+                data = Receive(tcpClient, buffer);
+                if (!CryptHelp.CheckDecryptPackage(data, session.Key, out byte[] userPK, Rs))
+                {
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Запрос отклонён: неверный код аутентификации");
+                    return;
+                }
+                byte[] SK = CryptHelp.GetSharedSecret(DH, userPK);
+                if (database.TryUpdateSessionKey(session.Id, DateTime.UtcNow, SK))
+                {
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Ключ обновлен!");
+                    tcpClient.Send(GetByteAuthCode(AuthCode.Success));
+                }
+                else
+                {
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Не удалось обновить ключ!");
+                    tcpClient.Send(GetByteAuthCode(AuthCode.UserNotFound));
+                }
             }
-            byte[] SK = CryptHelp.GetSharedSecret(DH, userPK);
-            if (database.TryUpdateSessionKey(session.Id, DateTime.UtcNow, SK))
+            catch (CryptographicException)
             {
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Ключ обновлен!");
-                tcpClient.Send(GetByteAuthCode(AuthCode.Success));
-            }
-            else
-            {
-                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Не удалось обновить ключ!");
-                tcpClient.Send(GetByteAuthCode(AuthCode.UserNotFound));
+                ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Запрос отклонён: пользователь не аутентифицирован!");
+                tcpClient.Send(GetByteAuthCode(AuthCode.UserNotAuthenticated));
             }
         }
         
