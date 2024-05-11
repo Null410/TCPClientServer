@@ -43,6 +43,9 @@ namespace RequestLib
     {
         SessionList,
         DeleteSession,
-        SendFile
+        FilesList,
+        SendFile,
+        GetFile,
+        DeleteFile
     }
 }
