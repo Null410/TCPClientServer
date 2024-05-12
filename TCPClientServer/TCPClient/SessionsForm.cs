@@ -97,7 +97,7 @@ namespace TCPClient
             var result = MessageBox.Show("Текущая сессия будет завершена. Удалить данные о текущей сессии?",
                 "Подвердите действие", 
                 MessageBoxButtons.YesNoCancel, 
-                MessageBoxIcon.Warning);
+                MessageBoxIcon.Question);
             if (result != DialogResult.Yes) return;
 
             if (DeleteSessionRequest(sessionHelp.sessionInfo.Id))

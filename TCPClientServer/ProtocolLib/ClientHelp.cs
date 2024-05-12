@@ -132,7 +132,7 @@ namespace ProtocolLib
             byte[] toSend = CryptHelp.EncryptAes(Device, SK);
             tcpClient.Send(toSend);
         }
-        public AuthCode Request(int sessionId, byte[] SK, byte[] data, out byte[] responce, int receiveTimeout = 360_000)
+        public AuthCode Request(int sessionId, byte[] SK, byte[] data, out byte[] responce, SetProgress setProgress = null,  int receiveTimeout = 360_000)
         {
             AuthCode authCode;
             responce = null;
@@ -154,7 +154,7 @@ namespace ProtocolLib
                         return authCode;
                     }
                     byte[] Rs = CryptHelp.DecryptAesToBytes(answer, SK);
-                    SendData(tcpClient,SK, data, Rs);
+                    SendData(tcpClient,SK, data, Rs, setProgress);
                     ReceiveCode code = ReceiveData(tcpClient, out responce, buffer, SK);
                     // данные неверные, повреждены и/или неверный hmac пакета 
                     if (code != ReceiveCode.Received)

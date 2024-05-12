@@ -11,19 +11,23 @@ using System.Linq;
 using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using TCPClient.Properties;
-using static ProtocolLib.ServerHelp;
+using static ProtocolLib.CSHelp;
 
 namespace TCPClient
 {
     internal partial class MainForm : Form
     {
         SessionHelp sessionHelp;
+        delegate void SetProgressDelegate(int per);
+        SetProgressDelegate setProgressDelegate;
         public MainForm(SessionHelp sessionHelp)
         {
             InitializeComponent();
+            setProgressDelegate = new SetProgressDelegate(setProgress);
             this.sessionHelp = sessionHelp;
             LoadImages();
         }
@@ -41,14 +45,55 @@ namespace TCPClient
                 bytes = File.ReadAllBytes(openFileDialog.FileName);
                 fileName = Path.GetFileName(openFileDialog.FileName);
             }
+            if (isFileExists(fileName))
+            {
+                MessageBox.Show("Файл с таким именем уже добавлен!",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
             bytes = RequestHelp.FileToRequestData(bytes, DataHelp.GetBytes(fileName));
+            ProgressbarShow(bytes.Length);
             await Task.Run(() =>  addFile(bytes));
+            progressBar1.Value = progressBar1.Maximum;
             LoadFilesList();
+            ProgressbarHide();
+        }
+        bool isFileExists(string fileName)
+        {
+            return listView1.FindItemWithText(fileName) != null;
+        }
+        void ProgressbarShow(int max)
+        {
+            progressBar1.Maximum = max;
+            button1.Enabled = button3.Enabled = настройкиToolStripMenuItem.Enabled = false;
+            progressBar1.Show();
+
+        }
+        void ProgressbarHide()
+        {
+            progressBar1.Hide();
+            button1.Enabled = button3.Enabled = настройкиToolStripMenuItem.Enabled = true;
+        }
+        void setProgress(int per)
+        {
+            if (progressBar1.InvokeRequired)
+            {
+                _ = Task.Run(() =>
+                {
+                    this.Invoke(setProgressDelegate, per);
+                });
+                return;
+            }
+            progressBar1.Value = progressBar1.Maximum - per;
+            //Text = per.ToString();
         }
          void addFile(byte[] bytes)
         {
             byte[] request = RequestHelp.AddCode(bytes, QueryCode.SendFile);
-            if (isBadRequest(sessionHelp.Request(request, out byte[] responce)))
+            
+            if (isBadRequest(sessionHelp.Request(request, out byte[] responce, setProgress)))
             {
                 return;
             }
@@ -76,7 +121,7 @@ namespace TCPClient
             var result = MessageBox.Show("Текущая сессия будет завершена. Удалить данные о текущей сессии?",
                "Подвердите действие",
                MessageBoxButtons.YesNoCancel,
-               MessageBoxIcon.Warning);
+               MessageBoxIcon.Question);
             if (result != DialogResult.Yes) return;
             try
             {
@@ -259,6 +304,11 @@ namespace TCPClient
         private void button4_Click(object sender, EventArgs e)
         {
             LoadFilesList();
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

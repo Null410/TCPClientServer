@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static ProtocolLib.CSHelp;
 
 namespace TCPClient
 {
@@ -20,9 +21,9 @@ namespace TCPClient
             this.clientHelp = clientHelp;
             this.sessionInfo = sessionInfo;
         }
-        public AuthCode Request(byte[] request, out byte[] responce)
+        public AuthCode Request(byte[] request, out byte[] responce, SetProgress setProgress = null)
         {
-            AuthCode authCode = clientHelp.Request(sessionInfo.Id, sessionInfo.Key, request, out responce);
+            AuthCode authCode = clientHelp.Request(sessionInfo.Id, sessionInfo.Key, request, out responce, setProgress);
             if (authCode != AuthCode.ChangeSessionKey)
             {
                 return authCode;
@@ -41,10 +42,10 @@ namespace TCPClient
             }
             return authCode;
         }
-        public AuthCode Request(QueryCode code, out byte[] responce)
+        public AuthCode Request(QueryCode code, out byte[] responce, SetProgress setProgress = null)
         {
             byte[] request = RequestHelp.GetBytesCode(code);
-            return Request(request, out responce);
+            return Request(request, out responce, setProgress);
         }
         static public bool IsUserFault(AuthCode code)
         {

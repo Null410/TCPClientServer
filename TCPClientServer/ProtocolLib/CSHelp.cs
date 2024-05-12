@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using static ProtocolLib.ClientHelp;
 
 namespace ProtocolLib
 {
@@ -89,15 +90,16 @@ namespace ProtocolLib
                     return "Что-то пошло не так!";
             }
         }*/
-        protected void SendData(Socket tcpSocket, byte[] SK, byte[] data, byte[] Rs = null)
+        public delegate void SetProgress(int per);
+        protected void SendData(Socket tcpSocket, byte[] SK, byte[] data, byte[] Rs = null, SetProgress setProgress = null)
         {
+            if (setProgress == null) setProgress = (int per) => { };
             using (var ms = new MemoryStream(data))
             {
                 byte[] buffer = new byte[Math.Min(data.Length, dataPartSize)];
                 ms.Read(buffer, 0, buffer.Length);
                 byte[] encrypt = CryptHelp.EncryptPackage(buffer, SK, data.Length, Rs);
                 tcpSocket.Send(DataHelp.AddDataSize(encrypt));
-
                 // send left data if need
                 int countLeft;
                 while ((countLeft = (int)(ms.Length - ms.Position)) > 0)
@@ -106,6 +108,8 @@ namespace ProtocolLib
                     ms.Read(buffer, 0, buffer.Length);
                     encrypt = CryptHelp.EncryptPackage(buffer, SK, Rs);
                     tcpSocket.Send(DataHelp.AddDataSize(encrypt), SocketFlags.Partial);
+                    //int per = (int)((double)ms.Position/ms.Length * 100f);
+                    setProgress(countLeft);
                 }
             }
         }
