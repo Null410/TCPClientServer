@@ -86,7 +86,7 @@ namespace TCPServer
                         responce = GetFileResponce(sessionId, fileId);
                         break;
                     case QueryCode.DeleteFile:
-                        fileId = BitConverter.ToInt32(responce, 0);
+                        fileId = BitConverter.ToInt32(request, 0);
                         responce = BitConverter.GetBytes(dbHelper.TryDeleteFile(fileId, sessionId));
                         break;
 

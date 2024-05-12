@@ -117,6 +117,7 @@ namespace TCPServer
         {
             var sql = "DELETE FROM files WHERE id = @fileId";
             var cmd = new SqlCommand(sql, connection, sqlTransaction);
+            cmd.Parameters.AddWithValue("@fileId", fileId);
             return cmd.ExecuteNonQuery();
         }
         public bool TryAddFile(int sessionId, byte[] bytes, string dirPath, string fileName)

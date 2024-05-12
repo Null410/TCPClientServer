@@ -206,9 +206,23 @@ namespace TCPClient
         }
         private void button2_Click(object sender, EventArgs e)
         {
-            if(listView1.SelectedItems.Count == 0) return;
+            if (listView1.SelectedItems.Count == 0) return;
             ListViewItem item = listView1.SelectedItems[0];
-            MessageBox.Show(item.Text);
+            int fileId =Convert.ToInt32(item.Tag);
+
+            var result = MessageBox.Show("Удалить выбранный файл?",
+               "Подвердите действие",
+               MessageBoxButtons.YesNoCancel,
+               MessageBoxIcon.Question);
+            if (result != DialogResult.Yes) return;
+
+            byte[] request = RequestHelp.AddCode(BitConverter.GetBytes(fileId), QueryCode.DeleteFile);
+            sessionHelp.Request(request, out byte[] responce);
+            if (!BitConverter.ToBoolean(responce, 0))
+            {
+                MessageBox.Show("Файл не удалён!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            LoadFilesList();
         }
 
         private void listView1_ColumnClick(object sender, ColumnClickEventArgs e)
