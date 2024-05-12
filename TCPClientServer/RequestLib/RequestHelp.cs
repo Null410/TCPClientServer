@@ -38,6 +38,19 @@ namespace RequestLib
                 return ds.Tables[0];
             }
         }
+        public static byte [] FileToRequestData(byte[] bytes, byte[] fileName)
+        {
+            byte[] nameBytesSize = BitConverter.GetBytes(fileName.Length);
+            return nameBytesSize.Concat(fileName).Concat(bytes).ToArray();
+        }
+        public static void FileFromRequestData(byte[] request, out byte[] fileName, out byte[] bytes)
+        {
+            int nameBytesSize = BitConverter.ToInt32(request, 0);
+            fileName = new byte[nameBytesSize];
+            Array.Copy(request, fileName, fileName.Length);
+            bytes = new byte[request.Length - nameBytesSize];
+            Array.Copy(request, fileName.Length, bytes, 0, bytes.Length);
+        }
     }
     public enum QueryCode
     {

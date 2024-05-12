@@ -61,6 +61,15 @@ namespace TCPServer.Properties {
         }
         
         /// <summary>
+        ///   Ищет локализованную строку, похожую на FilesDir.
+        /// </summary>
+        internal static string FilesDirName {
+            get {
+                return ResourceManager.GetString("FilesDirName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Ищет локализованную строку, похожую на settings.json.
         /// </summary>
         internal static string SettingsFileName {

@@ -73,6 +73,15 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@sessionId", sessionId);
             return cmd.ExecuteScalar()?.ToString();
         }
+        public string GetFileName(int fileId, int sessionId)
+        {
+            var sql = "SELECT name FROM files WHERE id = @fileId" +
+                " AND user_id = dbo.get_user_id(@sessionId)";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@fileId", fileId);
+            cmd.Parameters.AddWithValue("@sessionId", sessionId);
+            return cmd.ExecuteScalar()?.ToString();
+        }
         public bool TryDeleteFile(int fileId, int sessionId)
         {
             string filepath = GetFilePath(fileId, sessionId);
@@ -82,9 +91,7 @@ namespace TCPServer
             {
                 sqlTransaction = connection.BeginTransaction();
                 deleteFile(fileId, sqlTransaction);
-                // remove file
-                ///!!!
-                ///
+                RemoveFile(filepath);
             }
             catch (Exception)
             {
@@ -94,19 +101,55 @@ namespace TCPServer
             sqlTransaction.Commit();
             return true;
         }
+        private void RemoveFile(string path)
+        {
+            System.IO.File.Delete(path);
+        }
         private int deleteFile(int fileId, SqlTransaction sqlTransaction)
         {
             var sql = "DELETE FROM files WHERE id = @fileId";
             var cmd = new SqlCommand(sql, connection, sqlTransaction);
             return cmd.ExecuteNonQuery();
         }
-        public bool TryAddFile(int sessionId, byte[] bytes)
+        public bool TryAddFile(int sessionId, byte[] bytes, string dirPath, string fileName)
         {
-            // start transaction
-            // insert file into files (get id) 
-            // save file with id
-            // transaction commit
-            return false;
+            SqlTransaction sqlTransaction = null;
+            try
+            {
+                sqlTransaction = connection.BeginTransaction();
+                var fullPath = Path.Combine(dirPath, fileName);
+                if (insertFile(fileName, fullPath, sessionId, bytes.Length, sqlTransaction) != 1)
+                {
+                    sqlTransaction.Rollback();
+                    return false;
+                }
+                addFile(bytes, fullPath);
+            }
+            catch (Exception)
+            {
+                sqlTransaction?.Rollback();
+                return false;
+            }
+            sqlTransaction.Commit();
+            return true;
+        }
+        void addFile(byte[] bytes, string fullPath)
+        {
+            File.WriteAllBytes(fullPath, bytes);
+        }
+        private int insertFile(string fileName, string fullPath, int sessionId, int size, SqlTransaction sqlTransaction)
+        {
+            var sql = "INSERT INTO files(name, user_id, size, path)" +
+                " OUTPUT Inserted.id" +
+                " VALUES(@name, (SELECT user_id FROM sessions WHERE id = @sessionId), @size, @path)";
+            var cmd = new SqlCommand(sql, connection, sqlTransaction);
+
+            cmd.Parameters.AddWithValue("@name", fileName);
+            cmd.Parameters.AddWithValue("@sessionId", sessionId);
+            cmd.Parameters.AddWithValue("@size", size);
+            cmd.Parameters.AddWithValue("@path", fullPath);
+
+            return Convert.ToInt32(cmd.ExecuteScalar());
         }
         public bool TryDeleteUser(int userId)
         {

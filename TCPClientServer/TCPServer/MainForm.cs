@@ -25,6 +25,7 @@ namespace TCPServer
         ServerHelp server;
         UsersForm usersForm;
         DBHelper dbHelper;
+        static string filesDirPath = Application.StartupPath + "\\" + Properties.Resources.FilesDirName;
         static string settingsPath = Application.StartupPath + "\\" + Properties.Resources.SettingsFileName;
 
         public MainForm()
@@ -50,33 +51,76 @@ namespace TCPServer
                     return;
                 }
                 catch (Exception) { }
-                
+
             }
             SetServerParams(new ProtocolLib.Settings());
         }
         private byte[] ProcessRequest(int sessionId, byte[] data)
         {
             byte[] responce = null;
-            var code = RequestHelp.GetCodeFromRequestBytes(data, out byte[] request);
-            switch (code)
+            try
             {
-                case QueryCode.SessionList:
-                    string toSend = RequestHelp.DataTableToXMLString(dbHelper.GetAllSessions(sessionId));
-                    responce = DataHelp.GetBytes(toSend);
-                    break;
-                case QueryCode.DeleteSession:
-                    responce = BitConverter.GetBytes(dbHelper.TryDeleteUserSession(sessionId));
-                    break;
-                case QueryCode.SendFile:
-                    //File.WriteAllBytes("clientFile", request);
-                    responce = request;
-                    break;
+                int fileId;
+                var code = RequestHelp.GetCodeFromRequestBytes(data, out byte[] request);
+                switch (code)
+                {
+                    case QueryCode.SessionList:
+                        responce = DataHelp.GetBytes(RequestHelp
+                            .DataTableToXMLString(dbHelper
+                            .GetAllSessions(sessionId)));
+                        break;
+                    case QueryCode.DeleteSession:
+                        responce = BitConverter.GetBytes(dbHelper
+                            .TryDeleteUserSession(sessionId));
+                        break;
+                    case QueryCode.FilesList:
+                        responce = DataHelp.GetBytes(RequestHelp
+                            .DataTableToXMLString(dbHelper
+                            .GetUserFilesList(sessionId)));
+                        break;
+                    case QueryCode.SendFile:
+                        responce = BitConverter.GetBytes(TryAddFile(sessionId, request));
+                        break;
+                    case QueryCode.GetFile:
+                        fileId = BitConverter.ToInt32(responce, 0);
+                        responce = GetFileResponce(sessionId, fileId);
+                        break;
+                    case QueryCode.DeleteFile:
+                        break;
+
+                }
             }
-            /*string str = DataHelp.GetString(data);
-            WriteLog(sessionId + " send " + str);
-            return data;*/
-            //File.WriteAllBytes("clientFile", data);
+            catch (Exception ex)
+            {
+                WriteLog($"[{sessionId}]: {ex.Message}");
+            }
             return responce;
+        }
+        byte[] GetFileResponce(int sessionId, int fileId)
+        {
+            var filePath = dbHelper.GetFilePath(fileId, sessionId);
+            if (filePath == null || !File.Exists(filePath)) 
+            {
+                return null;
+            }
+            var fileName = dbHelper.GetFileName(fileId, sessionId);
+            byte[] bytes = File.ReadAllBytes(filePath);
+            return RequestHelp.FileToRequestData(bytes, DataHelp.GetBytes(fileName));
+        }
+        bool TryAddFile(int sessionId, byte[] requestBytes)
+        {
+            RequestHelp.FileFromRequestData(requestBytes, out byte[] fileName, out byte[] bytes);
+            int userId = dbHelper.GetUserId(sessionId);
+            if (userId <= 0) 
+            { 
+                return false;  
+            }
+            string dirPath = Path.Combine(filesDirPath, userId.ToString());
+            if(!Directory.Exists(dirPath))
+            {
+                Directory.CreateDirectory(dirPath);
+            }
+            return dbHelper.TryAddFile(sessionId, bytes, dirPath, DataHelp.GetString(fileName));
         }
         void MenuItemEnabled(bool enabled)
         {
