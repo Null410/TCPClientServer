@@ -46,6 +46,14 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@session_id", sessionId);
             return getTable(cmd);
         }
+        public int GetUserId(int sessionId)
+        {
+            var sql = "SELECT user_id FROM sessions WHERE id = @sessionId";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@sessionId", sessionId);
+            var result = cmd.ExecuteScalar();
+            return result == null ? -1 : Convert.ToInt32(result);
+        }
         public DataTable GetUserSessions(int userId)
         {
             var sql = "SELECT id \"№\", add_date \"Дата (UTC)\", device \"Устройство\", app \"Приложение\"" +
@@ -149,7 +157,7 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@size", size);
             cmd.Parameters.AddWithValue("@path", fullPath);
 
-            return Convert.ToInt32(cmd.ExecuteScalar());
+            return Convert.ToInt32(cmd.ExecuteNonQuery());
         }
         public bool TryDeleteUser(int userId)
         {
