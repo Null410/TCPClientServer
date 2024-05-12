@@ -7,6 +7,7 @@ using System.Diagnostics.Eventing.Reader;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -67,14 +68,27 @@ namespace TCPClient
         void ShowMain(ClientHelp client, SessionInfo sessionInfo)
         {
             SessionHelp sessionHelp = new SessionHelp(client, sessionInfo);
-            mainForm = new MainForm(sessionHelp);
             login_tb.Clear();
             password_tb.Clear();
             Hide();
-            if (mainForm.ShowDialog() != DialogResult.Abort)
+            try
             {
-                Close();
+                mainForm = new MainForm(sessionHelp);
+                if (mainForm.ShowDialog() != DialogResult.Abort)
+                {
+                    Close();
+                    return;
+                }
+            }
+            catch (SocketException)
+            {
+                MessageBox.Show("Не удалось подключиться к серверу!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Application.Exit();
                 return;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             Show();
         }

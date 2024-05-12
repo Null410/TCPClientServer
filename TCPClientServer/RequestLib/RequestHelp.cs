@@ -55,9 +55,9 @@ namespace RequestLib
         {
             int nameBytesSize = BitConverter.ToInt32(request, 0);
             fileName = new byte[nameBytesSize];
-            Array.Copy(request, fileName, fileName.Length);
-            bytes = new byte[request.Length - nameBytesSize];
-            Array.Copy(request, fileName.Length, bytes, 0, bytes.Length);
+            Array.Copy(request, codeBytesSize, fileName, 0, fileName.Length);
+            bytes = new byte[request.Length - fileName.Length - codeBytesSize];
+            Array.Copy(request, fileName.Length + codeBytesSize, bytes, 0, bytes.Length);
         }
     }
     public enum QueryCode

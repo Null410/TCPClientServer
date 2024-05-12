@@ -7,6 +7,7 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -26,6 +27,7 @@ namespace TCPClient
         private void button1_Click(object sender, EventArgs e)
         {
             byte[] bytes = null;
+            string fileName = null;
             using (OpenFileDialog openFileDialog = new OpenFileDialog())
             {
                 if (openFileDialog.ShowDialog() != DialogResult.OK)
@@ -33,17 +35,23 @@ namespace TCPClient
                     return;
                 }
                 bytes = File.ReadAllBytes(openFileDialog.FileName);
+                fileName = Path.GetFileName(openFileDialog.FileName);
             }
+            bytes = RequestHelp.FileToRequestData(bytes, DataHelp.GetBytes(fileName));
             byte[] request = RequestHelp.AddCode(bytes, QueryCode.SendFile);
-            var authCode = sessionHelp.Request(request, out byte[] responce);
-            var queryCode = RequestHelp.GetCodeFromRequestBytes(responce, out byte[] value);
-            
-            File.WriteAllBytes("serverResponce", value);
-            MessageBox.Show("Всё");
+            if (isBadRequest(sessionHelp.Request(request, out byte[] responce)))
+            {
+                return;
+            }
+            if (!GetBoolResponce(responce))
+            {
+                MessageBox.Show("Файл не добавлен!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            LoadFilesList();            
         }
-        public void CloseForm()
+        bool GetBoolResponce(byte[] responce)
         {
-            DialogResult = DialogResult.Abort;
+            return responce.Length == 0 ? false : BitConverter.ToBoolean(responce, 0);
         }
 
         private void управлениеСессиямиToolStripMenuItem_Click(object sender, EventArgs e)
@@ -115,7 +123,16 @@ namespace TCPClient
 
         private void MainForm_Load(object sender, EventArgs e)
         {
-            LoadFilesList();
+            try
+            {
+                LoadFilesList();
+            }
+            catch (SocketException)
+            {
+                MessageBox.Show("Не удалось подключиться к серверу!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Application.Exit();
+                return;
+            }
         }
     }
 }

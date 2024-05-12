@@ -2,6 +2,7 @@
 using RequestLib;
 using System;
 using System.Data;
+using System.Net.Sockets;
 using System.Windows.Forms;
 using static ProtocolLib.ServerHelp;
 
@@ -36,8 +37,15 @@ namespace TCPClient
                 sessions_dgv.DataSource = dt;
                 SetSessionsCount();
             }
+            catch (SocketException)
+            {
+                MessageBox.Show("Не удалось подключиться к серверу!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                DialogResult = DialogResult.Cancel;
+                return;
+            }
             catch (Exception ex)
             {
+                
                 MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 DialogResult = DialogResult.Cancel;
                 return;

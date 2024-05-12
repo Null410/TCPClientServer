@@ -148,7 +148,6 @@ namespace TCPServer
         private int insertFile(string fileName, string fullPath, int sessionId, int size, SqlTransaction sqlTransaction)
         {
             var sql = "INSERT INTO files(name, user_id, size, path)" +
-                " OUTPUT Inserted.id" +
                 " VALUES(@name, (SELECT user_id FROM sessions WHERE id = @sessionId), @size, @path)";
             var cmd = new SqlCommand(sql, connection, sqlTransaction);
 
