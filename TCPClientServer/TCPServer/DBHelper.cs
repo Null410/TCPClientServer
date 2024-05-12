@@ -69,7 +69,7 @@ namespace TCPServer
                 " FROM files" +
                 " WHERE user_id = dbo.get_user_id(@sessionId)";
             var cmd = new SqlCommand(sql, connection);
-            cmd.Parameters.AddWithValue("@user_id", sessionId);
+            cmd.Parameters.AddWithValue("@sessionId", sessionId);
             return getTable(cmd);
         }
         public string GetFilePath(int fileId, int sessionId)

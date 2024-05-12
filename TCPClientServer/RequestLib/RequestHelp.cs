@@ -30,12 +30,20 @@ namespace RequestLib
         }
         public static DataTable DataTableFromXMLString(string xmlString)
         {
+            if (xmlString == null || xmlString.Length == 0)
+            {
+                return null;
+            }
             byte[] xmlBytes = Encoding.UTF8.GetBytes(xmlString);
             using (DataSet ds = new DataSet())
             using (MemoryStream ms = new MemoryStream(xmlBytes))
             {
                 ds.ReadXml(ms);
-                return ds.Tables[0];
+                if (ds.Tables.Count > 0)
+                {
+                    return ds.Tables[0];
+                }
+                return null;
             }
         }
         public static byte [] FileToRequestData(byte[] bytes, byte[] fileName)

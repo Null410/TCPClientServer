@@ -26,6 +26,11 @@ namespace TCPClient
                     return;
                 }
                 DataTable dt = RequestHelp.DataTableFromXMLString(DataHelp.GetString(responce));
+                if (dt == null)
+                {
+                    DialogResult = DialogResult.Abort;
+                    return;
+                }
                 DeleteSetCurrent(dt);
                 sessions_dgv.Columns.Clear();
                 sessions_dgv.DataSource = dt;
