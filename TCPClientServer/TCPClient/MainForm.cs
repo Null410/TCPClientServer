@@ -4,13 +4,16 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Data.Common;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using TCPClient.Properties;
 using static ProtocolLib.ServerHelp;
 
 namespace TCPClient
@@ -22,9 +25,10 @@ namespace TCPClient
         {
             InitializeComponent();
             this.sessionHelp = sessionHelp;
+            LoadImages();
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        async private void button1_Click(object sender, EventArgs e)
         {
             byte[] bytes = null;
             string fileName = null;
@@ -38,6 +42,11 @@ namespace TCPClient
                 fileName = Path.GetFileName(openFileDialog.FileName);
             }
             bytes = RequestHelp.FileToRequestData(bytes, DataHelp.GetBytes(fileName));
+            await Task.Run(() =>  addFile(bytes));
+            LoadFilesList();
+        }
+         void addFile(byte[] bytes)
+        {
             byte[] request = RequestHelp.AddCode(bytes, QueryCode.SendFile);
             if (isBadRequest(sessionHelp.Request(request, out byte[] responce)))
             {
@@ -47,7 +56,6 @@ namespace TCPClient
             {
                 MessageBox.Show("Файл не добавлен!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            LoadFilesList();            
         }
         bool GetBoolResponce(byte[] responce)
         {
@@ -96,17 +104,27 @@ namespace TCPClient
             }
 
             DataTable dt = RequestHelp.DataTableFromXMLString(DataHelp.GetString(responce));
+            listView1.Columns.Clear();
             listView1.Items.Clear();
             if (dt == null) return;
+            for (int i = 1; i < dt.Columns.Count; ++i)
+            {
+                listView1.Columns.Add(dt.Columns[i].ColumnName);
+            }
             foreach (DataRow row in dt.Rows)
             {
-                ListViewItem item = new ListViewItem(row[0].ToString());
-                for (int i = 1; i < dt.Columns.Count; i++)
+                string fileName = row[1].ToString();
+                ListViewItem item = new ListViewItem(fileName);
+                item.Tag = row[0].ToString();
+                for (int i = 2; i < dt.Columns.Count; i++)
                 {
                     item.SubItems.Add(row[i].ToString());
                 }
+                item.ImageKey = GetImageKeyByExtension(Path.GetExtension(fileName)).ToString();
                 listView1.Items.Add(item);
             }
+            listView1.AutoResizeColumns(ColumnHeaderAutoResizeStyle.ColumnContent);
+            listView1.AutoResizeColumns(ColumnHeaderAutoResizeStyle.HeaderSize);
         }
         bool isBadRequest(AuthCode code)
         {
@@ -133,6 +151,100 @@ namespace TCPClient
                 Application.Exit();
                 return;
             }
+        }
+        void LoadImages()
+        {
+            listView1.SmallImageList = getImageList(16);
+            listView1.LargeImageList = getImageList(48);
+        }
+        ImageList getImageList(int size)
+        {
+            ImageList imageList = new ImageList();
+            imageList.ImageSize = new Size(size, size);
+            imageList.ColorDepth = ColorDepth.Depth32Bit;
+            imageList.Images.Add(ImageKey.file.ToString(), Resources.file);
+            imageList.Images.Add(ImageKey.image.ToString(), Resources.image);
+            imageList.Images.Add(ImageKey.media.ToString(), Resources.video);
+            imageList.Images.Add(ImageKey.archive.ToString(), Resources.archive);
+            imageList.Images.Add(ImageKey.pdf.ToString(), Resources.pdf);
+            imageList.Images.Add(ImageKey.xls.ToString(), Resources.xls);
+            return imageList;
+        }
+        ImageKey GetImageKeyByExtension(string extension)
+        {
+            extension = extension.ToLower();
+            switch(extension)
+            {
+                case ".jpeg":
+                case ".jpg":
+                case ".png":
+                    return ImageKey.image;
+                case ".pdf":
+                    return ImageKey.pdf;
+                case ".mp3":
+                case ".mp4":
+                case ".avi":
+                    return ImageKey.media;
+                case ".rar":
+                case ".zip":
+                    return ImageKey.archive;
+                case ".xls":
+                case ".xlsx":
+                    return ImageKey.xls;
+                default:
+                    return ImageKey.file;
+            }
+        }
+        enum ImageKey
+        {
+            file,
+            image,
+            pdf,
+            media,
+            archive,
+            xls
+        }
+        private void button2_Click(object sender, EventArgs e)
+        {
+            if(listView1.SelectedItems.Count == 0) return;
+            ListViewItem item = listView1.SelectedItems[0];
+            MessageBox.Show(item.Text);
+        }
+
+        private void listView1_ColumnClick(object sender, ColumnClickEventArgs e)
+        {
+            ListView lv = (ListView)sender;
+            if (lv.Tag == null || (int)lv.Tag > 0)
+            {
+                ListViewItem[] tmp = lv.Items.Cast<ListViewItem>().OrderBy(t => t.SubItems[e.Column].Text).ToArray();
+                lv.Items.Clear();
+                lv.Items.AddRange(tmp);
+                lv.Tag = -1;
+            }
+            else
+            {
+                ListViewItem[] tmp = lv.Items.Cast<ListViewItem>().OrderByDescending(t => t.SubItems[e.Column].Text).ToArray();
+                lv.Items.Clear();
+                lv.Items.AddRange(tmp);
+                lv.Tag = +1;
+            }
+        }
+
+        private void checkBox1_CheckedChanged(object sender, EventArgs e)
+        {
+            if (checkBox1.Checked) 
+            { 
+                listView1.View = View.LargeIcon; 
+            }
+            else
+            {
+                listView1.View = View.Details;
+            }
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            LoadFilesList();
         }
     }
 }

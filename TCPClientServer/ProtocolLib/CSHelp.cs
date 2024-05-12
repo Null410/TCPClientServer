@@ -161,7 +161,7 @@ namespace ProtocolLib
             }
             return ReceiveCode.Received;
         }
-        bool tryGetPackageData(Socket tcpSocket, out byte[] package, byte[] buffer, byte[] SK, int maxPackageSize = 1024)
+        bool tryGetPackageData(Socket tcpSocket, out byte[] package, byte[] buffer, byte[] SK, int maxPackageSize = 2048)
         {
             // package size\data
             int packageSize = receivePackageSize(tcpSocket);//DataHelp.SplitDataSize(ref data);
