@@ -114,8 +114,9 @@ namespace ProtocolLib
             }
         }
         protected ReceiveCode ReceiveData(Socket tcpSocket, out byte[] data,
-            byte[] buffer, byte[] SK, byte[] Rs = null, int maxReceiveSize = 0)
+            byte[] buffer, byte[] SK, SetProgress setProgress = null, byte[] Rs = null, int maxReceiveSize = 0)
         {
+            if (setProgress == null) setProgress = (int per) => { };
             data = null;
             ReceiveCode receiveCode= tryReceivePackageData(tcpSocket, out data, buffer, SK, Rs);
             if (receiveCode != ReceiveCode.Received)
@@ -147,6 +148,7 @@ namespace ProtocolLib
                 }
                 data.CopyTo(allData, offset);
                 offset += data.Length;
+                setProgress(byteLeft);
             }
             data = allData;
             return receiveCode;

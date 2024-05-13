@@ -155,7 +155,7 @@ namespace ProtocolLib
                     }
                     byte[] Rs = CryptHelp.DecryptAesToBytes(answer, SK);
                     SendData(tcpClient,SK, data, Rs, setProgress);
-                    ReceiveCode code = ReceiveData(tcpClient, out responce, buffer, SK);
+                    ReceiveCode code = ReceiveData(tcpClient, out responce, buffer, SK, setProgress);
                     // данные неверные, повреждены и/или неверный hmac пакета 
                     if (code != ReceiveCode.Received)
                     {

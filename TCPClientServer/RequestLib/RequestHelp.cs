@@ -11,6 +11,8 @@ namespace RequestLib
     public static class RequestHelp
     {
         const int codeBytesSize = sizeof(int);
+        public const int MaxReceiveMByteSize = 256;
+        public const int MaxReceiveByteSize = MaxReceiveMByteSize * 1024 * 1024;
         public static byte[] AddCode(byte[] value, QueryCode code)
         {
             return GetBytesCode(code).Concat(value).ToArray();

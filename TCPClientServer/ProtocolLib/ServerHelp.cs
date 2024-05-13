@@ -242,7 +242,7 @@ namespace ProtocolLib
 
                 // Receive request
                 byte[] buffer = new byte[bufferSize];
-                ReceiveCode code = ReceiveData(tcpClient, out decrypt, buffer, session.Key, Rand, MaxReceiveSize);
+                ReceiveCode code = ReceiveData(tcpClient, out decrypt, buffer, session.Key, null, Rand, MaxReceiveSize);
                 // данные неверные, повреждены и/или неверный hmac пакета 
                 if (code != ReceiveCode.Received)
                 {

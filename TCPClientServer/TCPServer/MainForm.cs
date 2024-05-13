@@ -40,6 +40,7 @@ namespace TCPServer
         void SetServerParams(ProtocolLib.Settings settings)
         {
             server = new ServerHelp(settings, dbHelper, ProcessRequest, receiveTimeout, WriteLog);
+            server.SetMaxReceiveSize(RequestHelp.MaxReceiveByteSize);
         }
         void SetServerParams()
         {
@@ -82,7 +83,7 @@ namespace TCPServer
                         responce = BitConverter.GetBytes(TryAddFile(sessionId, request));
                         break;
                     case QueryCode.GetFile:
-                        fileId = BitConverter.ToInt32(responce, 0);
+                        fileId = BitConverter.ToInt32(request, 0);
                         responce = GetFileResponce(sessionId, fileId);
                         break;
                     case QueryCode.DeleteFile:

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Data.Common;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -43,6 +44,14 @@ namespace TCPClient
                     return;
                 }
                 bytes = File.ReadAllBytes(openFileDialog.FileName);
+                if (bytes.Length > RequestHelp.MaxReceiveByteSize)
+                {
+                    MessageBox.Show($"Размер файла превышает {RequestHelp.MaxReceiveMByteSize} Мбайт!",
+                    "Ошибка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                    return;
+                }
                 fileName = Path.GetFileName(openFileDialog.FileName);
             }
             if (isFileExists(fileName))
@@ -55,8 +64,13 @@ namespace TCPClient
             }
             bytes = RequestHelp.FileToRequestData(bytes, DataHelp.GetBytes(fileName));
             ProgressbarShow(bytes.Length);
-            await Task.Run(() =>  addFile(bytes));
+            bool res = await Task.Run(() =>  addFile(bytes));
             progressBar1.Value = progressBar1.Maximum;
+            if (res)
+            {
+                MessageBox.Show($"Файл добавлен!",
+                  "Успешно", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             LoadFilesList();
             ProgressbarHide();
         }
@@ -64,16 +78,19 @@ namespace TCPClient
         {
             return listView1.FindItemWithText(fileName) != null;
         }
-        void ProgressbarShow(int max)
+        void ProgressbarShow(int max, string title = "Загрузка файла...")
         {
+            Text = title;
             progressBar1.Maximum = max;
             button1.Enabled = button3.Enabled = настройкиToolStripMenuItem.Enabled = false;
             progressBar1.Show();
 
         }
-        void ProgressbarHide()
+        void ProgressbarHide(string title = "TCPClient")
         {
-            progressBar1.Hide();
+            Text = title;
+            //progressBar1.Hide();
+            progressBar1.Value = 0;
             button1.Enabled = button3.Enabled = настройкиToolStripMenuItem.Enabled = true;
         }
         void setProgress(int per)
@@ -89,18 +106,20 @@ namespace TCPClient
             progressBar1.Value = progressBar1.Maximum - per;
             //Text = per.ToString();
         }
-         void addFile(byte[] bytes)
+        bool addFile(byte[] bytes)
         {
             byte[] request = RequestHelp.AddCode(bytes, QueryCode.SendFile);
             
             if (isBadRequest(sessionHelp.Request(request, out byte[] responce, setProgress)))
             {
-                return;
+                return false;
             }
             if (!GetBoolResponce(responce))
             {
                 MessageBox.Show("Файл не добавлен!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
             }
+            return true;
         }
         bool GetBoolResponce(byte[] responce)
         {
@@ -252,8 +271,7 @@ namespace TCPClient
         private void button2_Click(object sender, EventArgs e)
         {
             if (listView1.SelectedItems.Count == 0) return;
-            ListViewItem item = listView1.SelectedItems[0];
-            int fileId =Convert.ToInt32(item.Tag);
+            int fileId = GetSelectedFileId();
 
             var result = MessageBox.Show("Удалить выбранный файл?",
                "Подвердите действие",
@@ -308,7 +326,81 @@ namespace TCPClient
 
         private void button3_Click(object sender, EventArgs e)
         {
-
+            if (listView1.SelectedItems.Count == 0) return;
+            int fileId = GetSelectedFileId(out int size, out string fileName);
+            string filePath = null;
+            using (var sfd = new SaveFileDialog())
+            {
+                sfd.FileName = fileName;
+                if (sfd.ShowDialog() != DialogResult.OK) return;
+                filePath = sfd.FileName;
+            }
+            try
+            {
+                File.Create(filePath, size).Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Не удалось создать файл! [{ex.Message}]",
+                    "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            LoadSaveFile(size, fileId, filePath);
+        }
+        async void LoadSaveFile(int size, int fileId, string path)
+        {
+            ProgressbarShow(size);
+            bool res = await Task.Run(() => loadFile(fileId, path));
+            
+            progressBar1.Value = progressBar1.Maximum;
+            if (res)
+            {
+                var dialogResult = MessageBox.Show($"Файл загружен! Открыть файл?\n{path}",
+                      "Успешно", MessageBoxButtons.YesNo, MessageBoxIcon.Information,
+                      MessageBoxDefaultButton.Button2);
+                if (dialogResult != DialogResult.Yes) return;
+                OpenFile(path);
+            }
+            ProgressbarHide();
+        }
+        void OpenFile(string path)
+        {
+            Process.Start(path);
+        }
+        bool loadFile(int fileId, string path)
+        {
+            // если ответ = 0, то файл файл не найден
+            byte[] request = RequestHelp.AddCode(BitConverter.GetBytes(fileId), QueryCode.GetFile);
+            sessionHelp.Request(request, out byte[] responce, setProgress);
+            if (responce.Length == 0)
+            {
+                MessageBox.Show($"Файл не найден!",
+                    "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            try
+            {
+                RequestHelp.FileFromRequestData(responce, out byte[] fileName, out byte[] bytes);
+                File.WriteAllBytes(path, bytes);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Файл не загружен!",
+                   "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            return true;
+        }
+        int GetSelectedFileId()
+        {
+            return Convert.ToInt32(listView1.SelectedItems[0].Tag);
+        }
+        int GetSelectedFileId(out int fileSize, out string fileName)
+        {
+            var item = listView1.SelectedItems[0];
+            fileSize = Convert.ToInt32(item.SubItems[1].Text);
+            fileName = item.Text;
+            return Convert.ToInt32(item.Tag);
         }
     }
 }
