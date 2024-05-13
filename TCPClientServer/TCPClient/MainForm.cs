@@ -402,5 +402,10 @@ namespace TCPClient
             fileName = item.Text;
             return Convert.ToInt32(item.Tag);
         }
+
+        private void оПрограммеToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            _ = new About().ShowDialog();
+        }
     }
 }

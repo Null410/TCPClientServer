@@ -38,6 +38,7 @@
             this.button3 = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
+            this.оПрограммеToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip1.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
@@ -61,24 +62,25 @@
             this.menuStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.settings_tsmi,
-            this.users_tsmi});
+            this.users_tsmi,
+            this.оПрограммеToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(800, 30);
+            this.menuStrip1.Size = new System.Drawing.Size(800, 28);
             this.menuStrip1.TabIndex = 3;
             this.menuStrip1.Text = "menuStrip1";
             // 
             // settings_tsmi
             // 
             this.settings_tsmi.Name = "settings_tsmi";
-            this.settings_tsmi.Size = new System.Drawing.Size(96, 26);
+            this.settings_tsmi.Size = new System.Drawing.Size(96, 24);
             this.settings_tsmi.Text = "Настроить";
             this.settings_tsmi.Click += new System.EventHandler(this.settings_tsmi_Click);
             // 
             // users_tsmi
             // 
             this.users_tsmi.Name = "users_tsmi";
-            this.users_tsmi.Size = new System.Drawing.Size(122, 26);
+            this.users_tsmi.Size = new System.Drawing.Size(122, 24);
             this.users_tsmi.Text = "Пользователи";
             this.users_tsmi.Click += new System.EventHandler(this.users_tsmi_Click);
             // 
@@ -165,6 +167,13 @@
             this.tableLayoutPanel2.Size = new System.Drawing.Size(782, 395);
             this.tableLayoutPanel2.TabIndex = 6;
             // 
+            // оПрограммеToolStripMenuItem
+            // 
+            this.оПрограммеToolStripMenuItem.Name = "оПрограммеToolStripMenuItem";
+            this.оПрограммеToolStripMenuItem.Size = new System.Drawing.Size(118, 24);
+            this.оПрограммеToolStripMenuItem.Text = "О программе";
+            this.оПрограммеToolStripMenuItem.Click += new System.EventHandler(this.оПрограммеToolStripMenuItem_Click);
+            // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -199,6 +208,7 @@
         private System.Windows.Forms.Button button3;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel2;
+        private System.Windows.Forms.ToolStripMenuItem оПрограммеToolStripMenuItem;
     }
 }
 

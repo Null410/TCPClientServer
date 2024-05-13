@@ -222,5 +222,10 @@ namespace TCPServer
         {
             richTextBox1.Text = string.Empty;
         }
+
+        private void оПрограммеToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            _ = new About().ShowDialog();
+        }
     }
 }
