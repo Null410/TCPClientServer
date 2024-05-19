@@ -3,7 +3,7 @@
   <Class Name="TCPServer.Database">
     <Position X="0.5" Y="0.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAQgAAQAAAAAAAEAAAABAIAAABAABAAhACAAAAAGAAA=</HashCode>
+      <HashCode>AAQgAAQEAAAAAAEAAAABAIAAABAABAABACAAAAEEAAA=</HashCode>
       <FileName>Database.cs</FileName>
     </TypeIdentifier>
     <Lollipop Position="0.2" />
@@ -11,7 +11,7 @@
   <Class Name="TCPServer.DBHelper">
     <Position X="2.25" Y="0.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>IABAAAAAAAAAAABAAAAAAAAAAAABAAAAAAAAAAAAAAA=</HashCode>
+      <HashCode>IABAAABAIgAABABAAAEEAAAQQACBAAAgAAAABAQCAAA=</HashCode>
       <FileName>DBHelper.cs</FileName>
     </TypeIdentifier>
   </Class>
@@ -37,6 +37,8 @@
       <Field Name="tableLayoutPanel2" Hidden="true" />
       <Field Name="users_tsmi" Hidden="true" />
       <Method Name="users_tsmi_Click" Hidden="true" />
+      <Field Name="оПрограммеToolStripMenuItem" Hidden="true" />
+      <Method Name="оПрограммеToolStripMenuItem_Click" Hidden="true" />
     </Members>
     <NestedTypes>
       <Delegate Name="TCPServer.MainForm.writeLogDelegate" Collapsed="true">
@@ -46,19 +48,19 @@
       </Delegate>
     </NestedTypes>
     <TypeIdentifier>
-      <HashCode>AaAAAIAQACAEABA0AFGAQAAmIAA4AEgEAHCQACAAACI=</HashCode>
+      <HashCode>AaAAAJCQICAEABA0AFGAQAAmIAA4AEgEAHCQACAIACI=</HashCode>
       <FileName>MainForm.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="TCPServer.Program">
-    <Position X="5.75" Y="0.5" Width="1.5" />
+    <Position X="2.25" Y="5.5" Width="1.5" />
     <TypeIdentifier>
       <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAA=</HashCode>
       <FileName>Program.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="TCPServer.SettingsForm">
-    <Position X="2.25" Y="2.75" Width="1.5" />
+    <Position X="5.75" Y="4.25" Width="1.5" />
     <Members>
       <Field Name="button1" Hidden="true" />
       <Method Name="button1_Click" Hidden="true" />
@@ -77,12 +79,13 @@
     </TypeIdentifier>
   </Class>
   <Class Name="TCPServer.UsersForm">
-    <Position X="5.75" Y="2" Width="1.5" />
+    <Position X="5.75" Y="0.5" Width="1.5" />
     <Members>
       <Field Name="add_login_tb" Hidden="true" />
       <Field Name="add_password_tb" Hidden="true" />
       <Field Name="add_user_b" Hidden="true" />
       <Method Name="add_user_b_Click" Hidden="true" />
+      <Method Name="button1_Click" Hidden="true" />
       <Field Name="checkBox1" Hidden="true" />
       <Method Name="checkBox1_CheckedChanged" Hidden="true" />
       <Field Name="Column5" Hidden="true" />
@@ -119,17 +122,17 @@
       </Delegate>
     </NestedTypes>
     <TypeIdentifier>
-      <HashCode>QBAgEgAQWCAAABkACACAUCACAAgAEwEAAAAEQAEQAKA=</HashCode>
+      <HashCode>QBAgEgAQWCAAABkACACAUCACAAgIEwEAAEAEQAEQAKA=</HashCode>
       <FileName>UsersForm.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="TCPServer.Properties.Resources" Collapsed="true">
     <Position X="8.5" Y="1" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAAAABEAAAAQAAAAAAQAAAAAAAAIA=</HashCode>
+      <HashCode>AAAAAAAAAAAAAAAAAAABEAAAAQAAAAAAQAAAAABAAIA=</HashCode>
     </TypeIdentifier>
   </Class>
-  <Class Name="TCPServer.Properties.Settings" Collapsed="true">
+  <Class Name="TCPServer.Properties.Settings">
     <Position X="8.5" Y="1.75" Width="1.5" />
     <TypeIdentifier>
       <HashCode>AAAAAAAAAAAAAAAAAAAAIAAAAAABAAAAAAAAAAAAAAA=</HashCode>

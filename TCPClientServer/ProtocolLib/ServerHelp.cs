@@ -204,10 +204,6 @@ namespace ProtocolLib
             tcpClient.Send(toSend);
             return Rs;
         }
-        public bool AddUser(string login, string password)
-        {
-            return database.TryAddUser(login, CryptHelp.GetHSP(login, password));
-        }
         void ProcessRequest(Socket tcpClient, byte[] data)
         {
             try
@@ -232,7 +228,6 @@ namespace ProtocolLib
                     ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");
                     return;
                 }
-
 
                 // Send random bytes
                 CryptHelp.GetRandomBytes(out byte[] Rand);

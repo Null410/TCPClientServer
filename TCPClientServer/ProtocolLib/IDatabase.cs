@@ -23,17 +23,11 @@ namespace ProtocolLib
         /// Добавление сессионного ключа
         /// </summary>
         /// <param name="userId">Идентификатор пользователя</param>
+        /// <param name="dateUtc">Дата добавления</param>
         /// <param name="device">Устройство</param>
         /// <param name="key">Ключ</param>
         /// <returns>Идентификатор сессии</returns>
         int WriteSessionKey(int userId, DateTime dateUtc, string device, byte[] key);
-        /// <summary>
-        /// Попытка добавление пользователя (регистрация)
-        /// </summary>
-        /// <param name="login">Логин</param>
-        /// <param name="HSP">Представление пароля</param>
-        /// <returns>Значение true, если пользователь добавлен, иначе - false</returns>
-        bool TryAddUser(string login, byte[] HSP);
         bool TryGetSessionKey(int sessionId, out Session session, out bool needChange);
         /// <summary>
         /// Отключение от БД

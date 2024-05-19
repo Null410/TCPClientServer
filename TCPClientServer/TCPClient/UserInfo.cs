@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using System.Xml.Serialization;
 
 namespace TCPClient
-{
+{/*
     internal class UserInfo : User
     {
         public string Login { get; private set; }
@@ -21,5 +21,5 @@ namespace TCPClient
         {
             return JsonSerializer.Serialize(this);
         }
-    }
+    }*/
 }

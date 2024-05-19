@@ -3,21 +3,28 @@
   <Class Name="ProtocolLib.ClientHelp">
     <Position X="0.5" Y="1" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAQAAEAAAAQgAABAAAAAAABAAAgAAAACAAAAAAAAA=</HashCode>
+      <HashCode>AAAAQAAEAAAAQgAABAAAAAAABAAAggAAACAAAAEAAAA=</HashCode>
       <FileName>ClientHelp.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ProtocolLib.CryptHelp">
     <Position X="11.25" Y="0.5" Width="2" />
     <TypeIdentifier>
-      <HashCode>IABAQAQIIAAABJAQAAAAAAAAgCCAAiAAAEABKACQFgI=</HashCode>
+      <HashCode>IABAQAQIIAAABJAQAAAAAAAAgGCAAiAAAEABKACQFgI=</HashCode>
       <FileName>CryptHelp.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ProtocolLib.CSHelp">
     <Position X="2.5" Y="0.5" Width="1.5" />
+    <NestedTypes>
+      <Delegate Name="ProtocolLib.CSHelp.SetProgress" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>CSHelp.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Delegate>
+    </NestedTypes>
     <TypeIdentifier>
-      <HashCode>AkAAKAAAAIAIAABAABAAAAgAIAAAAAJQAAAAAAAAAAg=</HashCode>
+      <HashCode>AkAAKAAACIAIAABAABAAAAgAIAAAAAJQAAAAAAAAAAg=</HashCode>
       <FileName>CSHelp.cs</FileName>
     </TypeIdentifier>
   </Class>
@@ -50,7 +57,7 @@
       </Delegate>
     </NestedTypes>
     <TypeIdentifier>
-      <HashCode>BAAAAAAAACAAAABEABAAAACCAAIQBgAgIgAAEAAEAAA=</HashCode>
+      <HashCode>BAAAEAAAACAAAABEABAAAACCAAIQBgAgIgAAEAAEAAA=</HashCode>
       <FileName>ServerHelp.cs</FileName>
     </TypeIdentifier>
   </Class>
@@ -69,7 +76,7 @@
     </TypeIdentifier>
   </Class>
   <Class Name="ProtocolLib.Session">
-    <Position X="2.5" Y="5" Width="1.5" />
+    <Position X="2.5" Y="5.5" Width="1.5" />
     <TypeIdentifier>
       <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAA=</HashCode>
       <FileName>User.cs</FileName>
@@ -78,21 +85,21 @@
   <Interface Name="ProtocolLib.IDatabase">
     <Position X="6.25" Y="3" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAQAAAAAAAAAAAAAAAAAAIAAAAAABAABAAAAAAAGAAA=</HashCode>
+      <HashCode>AAQAAAAEAAAAAAAAAAAAAIAAAAAABAABAAAAAAAGAAA=</HashCode>
       <FileName>IDatabase.cs</FileName>
     </TypeIdentifier>
   </Interface>
   <Enum Name="ProtocolLib.AuthCode">
     <Position X="7.5" Y="7" Width="1.75" />
     <TypeIdentifier>
-      <HashCode>AABQAIAAAAAAAAgAAAAAAAAAAgAAgAAAAAAQAAAACAA=</HashCode>
+      <HashCode>AABQAIAAAAAAAAgAAAAAAAAAAgAAgAAAAAAQAAEACAA=</HashCode>
       <FileName>CSHelp.cs</FileName>
     </TypeIdentifier>
   </Enum>
   <Enum Name="ProtocolLib.ReceiveCode">
     <Position X="9.5" Y="7" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAABAAAAAAAAIAAAAAAAAIAAAAAAABAAAAAAAAA=</HashCode>
+      <HashCode>AAAAAAABAAAAAAAAIAAAAAAAAIAgAAAAAAAAAAAAAAA=</HashCode>
       <FileName>CSHelp.cs</FileName>
     </TypeIdentifier>
   </Enum>

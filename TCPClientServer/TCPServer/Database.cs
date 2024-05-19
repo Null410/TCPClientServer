@@ -114,25 +114,6 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@app", deviceApp[1]);
             return (int)cmd.ExecuteScalar();
         } 
-        public bool TryAddUser(string login, byte[] HSP)
-        {
-            var sql = "SELECT COUNT(1) FROM users WHERE login=@login";
-            var cmd = new SqlCommand(sql, connection);
-            cmd.Parameters.AddWithValue("@login", login);
-            if ((int)cmd.ExecuteScalar() != 0)
-            {
-                return false;
-            }
-            return AddUser(login, HSP);
-        }
-        bool AddUser(string login, byte[] HSP)
-        {
-            var sql = "INSERT INTO users (login, HSP) VALUES (@login, @HSP)";
-            var cmd = new SqlCommand(sql, connection);
-            cmd.Parameters.AddWithValue("@login", login);
-            cmd.Parameters.AddWithValue("@HSP", HSP);
-            return cmd.ExecuteNonQuery() > 0;
-        }
         public bool TryGetSessionKey(int sessionId, out Session session, out bool needChange)
         {
             var sql = "SELECT add_date, session_key" +

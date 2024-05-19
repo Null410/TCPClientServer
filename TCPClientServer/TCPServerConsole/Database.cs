@@ -22,10 +22,10 @@ namespace TCPServer
         {
             return 1;
         }
-        public bool TryAddUser(string login, byte[] HSP)
+        /*public bool TryAddUser(string login, byte[] HSP)
         {
             return false;
-        }
+        }*/
         public void Disconnect()
         {
 

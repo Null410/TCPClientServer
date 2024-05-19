@@ -91,7 +91,8 @@ namespace ProtocolLib
             }
         }*/
         public delegate void SetProgress(int per);
-        protected void SendData(Socket tcpSocket, byte[] SK, byte[] data, byte[] Rs = null, SetProgress setProgress = null)
+        protected void SendData(Socket tcpSocket, byte[] SK, byte[] data, byte[] Rs = null,
+            SetProgress setProgress = null)
         {
             if (setProgress == null) setProgress = (int per) => { };
             using (var ms = new MemoryStream(data))
@@ -108,7 +109,6 @@ namespace ProtocolLib
                     ms.Read(buffer, 0, buffer.Length);
                     encrypt = CryptHelp.EncryptPackage(buffer, SK, Rs);
                     tcpSocket.Send(DataHelp.AddDataSize(encrypt), SocketFlags.Partial);
-                    //int per = (int)((double)ms.Position/ms.Length * 100f);
                     setProgress(countLeft);
                 }
             }

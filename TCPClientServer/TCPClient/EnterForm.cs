@@ -90,6 +90,7 @@ namespace TCPClient
             {
                 MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+            sessionInfo = null;
             Show();
         }
         public void ChangeVisible(bool visible, string login)

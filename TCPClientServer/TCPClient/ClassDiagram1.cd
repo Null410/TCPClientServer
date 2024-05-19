@@ -1,0 +1,139 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="TCPClient.About" Collapsed="true">
+    <Position X="15.5" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ACAAAAAAACAAABAAAACAAABCIAAAAAAAEAAAAAAAACA=</HashCode>
+      <FileName>About.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TCPClient.EnterForm">
+    <Position X="2" Y="0.5" Width="1.75" />
+    <Members>
+      <Field Name="checkBox1" Hidden="true" />
+      <Method Name="checkBox1_CheckedChanged" Hidden="true" />
+      <Field Name="checkBox2" Hidden="true" />
+      <Field Name="components" Hidden="true" />
+      <Method Name="Dispose" Hidden="true" />
+      <Field Name="enter_b" Hidden="true" />
+      <Method Name="enter_b_Click" Hidden="true" />
+      <Method Name="EnterForm_Load" Hidden="true" />
+      <Method Name="InitializeComponent" Hidden="true" />
+      <Field Name="label1" Hidden="true" />
+      <Field Name="label2" Hidden="true" />
+      <Field Name="label3" Hidden="true" />
+      <Field Name="login_tb" Hidden="true" />
+      <Field Name="password_tb" Hidden="true" />
+      <Field Name="progressBar1" Hidden="true" />
+      <Field Name="tableLayoutPanel1" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>AAAAEAAQACAYQJECAgCAAQAmKACAAAAAAAIEIAEAIGQ=</HashCode>
+      <FileName>EnterForm.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TCPClient.MainForm">
+    <Position X="4.25" Y="0.5" Width="2" />
+    <Members>
+      <Field Name="button1" Hidden="true" />
+      <Method Name="button1_Click" Hidden="true" />
+      <Field Name="button2" Hidden="true" />
+      <Method Name="button2_Click" Hidden="true" />
+      <Field Name="button3" Hidden="true" />
+      <Method Name="button3_Click" Hidden="true" />
+      <Field Name="button4" Hidden="true" />
+      <Method Name="button4_Click" Hidden="true" />
+      <Field Name="checkBox1" Hidden="true" />
+      <Method Name="checkBox1_CheckedChanged" Hidden="true" />
+      <Field Name="components" Hidden="true" />
+      <Field Name="listView1" Hidden="true" />
+      <Method Name="listView1_ColumnClick" Hidden="true" />
+      <Method Name="MainForm_Load" Hidden="true" />
+      <Field Name="menuStrip1" Hidden="true" />
+      <Field Name="progressBar1" Hidden="true" />
+      <Field Name="tableLayoutPanel1" Hidden="true" />
+      <Field Name="toolStripMenuItem1" Hidden="true" />
+      <Field Name="выйтиИзСистемыToolStripMenuItem" Hidden="true" />
+      <Method Name="выйтиИзСистемыToolStripMenuItem_Click" Hidden="true" />
+      <Field Name="настройкиToolStripMenuItem" Hidden="true" />
+      <Field Name="оПрограммеToolStripMenuItem" Hidden="true" />
+      <Method Name="оПрограммеToolStripMenuItem_Click" Hidden="true" />
+      <Field Name="управлениеСессиямиToolStripMenuItem" Hidden="true" />
+      <Method Name="управлениеСессиямиToolStripMenuItem_Click" Hidden="true" />
+    </Members>
+    <NestedTypes>
+      <Delegate Name="TCPClient.MainForm.SetProgressDelegate" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>MainForm.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Delegate>
+      <Enum Name="TCPClient.MainForm.ImageKey" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>MainForm.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>ASAGAACQAiIAAIMCBADAECACIFA4AkAAAHAIIIEgkKA=</HashCode>
+      <FileName>MainForm.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TCPClient.Program">
+    <Position X="2" Y="5.25" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAA=</HashCode>
+      <FileName>Program.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TCPClient.SessionHelp">
+    <Position X="6.75" Y="0.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAACAAAAAAAAgAAAAAAAQAAAAAAgABAAAAAAAAgAAA=</HashCode>
+      <FileName>SessionHelp.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TCPClient.SessionInfo">
+    <Position X="8.75" Y="0.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAEAAAA=</HashCode>
+      <FileName>SessionInfo.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TCPClient.SessionsForm">
+    <Position X="6.75" Y="3.5" Width="1.75" />
+    <Members>
+      <Field Name="add_date_l" Hidden="true" />
+      <Field Name="app_l" Hidden="true" />
+      <Field Name="components" Hidden="true" />
+      <Field Name="count_l" Hidden="true" />
+      <Field Name="delete_current_b" Hidden="true" />
+      <Method Name="delete_current_b_Click" Hidden="true" />
+      <Field Name="delete_other_b" Hidden="true" />
+      <Field Name="delete_selected_b" Hidden="true" />
+      <Method Name="delete_selected_b_Click" Hidden="true" />
+      <Field Name="device_l" Hidden="true" />
+      <Field Name="label1" Hidden="true" />
+      <Field Name="label2" Hidden="true" />
+      <Field Name="label3" Hidden="true" />
+      <Field Name="label6" Hidden="true" />
+      <Field Name="label7" Hidden="true" />
+      <Field Name="sessions_dgv" Hidden="true" />
+      <Method Name="sessions_dgv_DataBindingComplete" Hidden="true" />
+      <Method Name="sessions_dgv_SelectionChanged" Hidden="true" />
+      <Field Name="tableLayoutPanel1" Hidden="true" />
+      <Field Name="update_b" Hidden="true" />
+      <Method Name="update_b_Click" Hidden="true" />
+    </Members>
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAACQAABCCAAiAACACABSEAgAASAAAQQEAACk=</HashCode>
+      <FileName>SessionsForm.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TCPClient.Properties.Resources" Collapsed="true">
+    <Position X="15.5" Y="2" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AACAAAAAAAAAAACAAAABEAAAGQAACAAARABACAAAAIQ=</HashCode>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
