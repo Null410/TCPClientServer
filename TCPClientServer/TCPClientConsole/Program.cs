@@ -14,19 +14,45 @@ namespace TCPClient
     internal class Program
     {
         static string value = "user";
-         const int minId = 50;
+        static int minId = 0;
         static void Main(string[] args)
         {
-            int count = 0;
+            bool tmp = true;
+            while (tmp)
+            {
+                Console.WriteLine("\nАутентификация \"user\"...");
+                Console.WriteLine("Выбор опции:\n1 - одиночная аутентификация\n2 - тестовая многопользовательская аутентификация");
+                Console.Write("Опция: ");
+                var key = Console.ReadKey(false).KeyChar;
+                Console.WriteLine("\n");
+                switch (key)
+                {
+                    case '1':
+                        minId = 0;
+                        TryLogin(ReadInt("Номер: "));
+                        break;
+                    case '2':
+                        minId = 50;
+                        LoginCount(ReadInt("Число пользователей: "));
+                        break;
+                    default:
+                        tmp = false;
+                        break;
+                }
+            }
+        }
+        static int ReadInt(string str)
+        {
+            int count;
             do
             {
-                Console.WriteLine("Число пользователей: ");
+                Console.Write(str);
             } while (!int.TryParse(Console.ReadLine(), out count));
-
-            do
-            {
-                Parallel.For(0, count, TryLogin);
-            } while (Console.ReadKey(false).Key != ConsoleKey.Escape);
+            return count;
+        }
+        static void LoginCount(int count)
+        {
+            Parallel.For(0, count, TryLogin);
         }
         static void TryLogin(int n)
         {
@@ -36,7 +62,7 @@ namespace TCPClient
             {
                 var date = DateTime.Now;
                 Console.WriteLine($"[{date}] : {tmp}");
-                if (client.TryLogin(value, value, out byte[] SK, out int sessionId) == AuthCode.Success)
+                if (client.TryLogin(tmp, tmp, out byte[] SK, out int sessionId) == AuthCode.Success)
                 {
                     Console.WriteLine("+ " + tmp + " : " + (DateTime.Now - date));
                     return;
