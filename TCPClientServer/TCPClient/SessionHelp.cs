@@ -21,9 +21,11 @@ namespace TCPClient
             this.clientHelp = clientHelp;
             this.sessionInfo = sessionInfo;
         }
-        public AuthCode Request(byte[] request, out byte[] responce, SetProgress setProgress = null)
+        public AuthCode Request(byte[] request, out byte[] responce,
+            SetProgress setProgress = null)
         {
-            AuthCode authCode = clientHelp.Request(sessionInfo.Id, sessionInfo.Key, request, out responce, setProgress);
+            AuthCode authCode = clientHelp.Request(sessionInfo.Id, sessionInfo.Key,
+                request, out responce, setProgress);
             if (authCode != AuthCode.ChangeSessionKey)
             {
                 return authCode;
@@ -36,7 +38,8 @@ namespace TCPClient
                 sessionInfo.ChangeSessionKey(SK);
                 if (!EnterForm.TrySaveSessionKey(sessionInfo))
                 {
-                    MessageBox.Show("Ошибка сохранения ключа!", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Ошибка сохранения ключа!", "Внимание",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 authCode = Request(request, out responce);
             }

@@ -15,6 +15,7 @@ namespace TCPClient
         {
             InitializeComponent();
             this.sessionHelp = sessionHelp;
+            Text = $"Сессии пользователя \"{sessionHelp.sessionInfo.Login}\"";
         }
         void LoadSessions()
         {
@@ -117,6 +118,7 @@ namespace TCPClient
                 MessageBoxIcon.Question);
             if (result != DialogResult.Yes) return;
             DeleteSessionRequest(sessionId);
+            LoadSessions();
         }
 
         private void sessions_dgv_SelectionChanged(object sender, EventArgs e)
@@ -130,20 +132,8 @@ namespace TCPClient
                 byte[] request = RequestHelp.AddCode(BitConverter.GetBytes(sessionId),
                    QueryCode.DeleteSession);
                 var authCode = sessionHelp.Request(request, out byte[] responce);
-                if (authCode != AuthCode.Success)
-                {
-                    if (SessionHelp.IsUserFault(authCode))
-                    {
-                        DialogResult = DialogResult.Abort;
-                    }
-                    else
-                    {
-                        MessageBox.Show("Ошибка при выполнении запроса!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        LoadSessions();
-                    }
-                    return false;
-                }
-                
+                if (!CheckAuthCode(authCode)) return false;
+
                 if (!BitConverter.ToBoolean(responce, 0))
                 {
                     LoadSessions();
@@ -154,6 +144,55 @@ namespace TCPClient
             {
                 MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 DialogResult = DialogResult.Cancel;
+                return false;
+            }
+            return true;
+        }
+
+        private void delete_other_b_Click(object sender, EventArgs e)
+        {
+            var result = MessageBox.Show("Отключить другие сессии?",
+                "Подвердите действие",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question);
+            if (result != DialogResult.Yes) return;
+            int deletedCount = DeleteOtherSessionRequest(sessionHelp.sessionInfo.Id);
+            if (deletedCount < 0) return;
+
+            MessageBox.Show($"Отключено сессий: {deletedCount}",
+                "Успешно",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            LoadSessions();
+        }
+        int DeleteOtherSessionRequest(int sessionId)
+        {
+            try
+            {
+                var authCode = sessionHelp.Request(QueryCode.DeleteOtherSessions, out byte[] responce);
+                if (!CheckAuthCode(authCode)) return -1;
+                return BitConverter.ToInt32(responce, 0);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                DialogResult = DialogResult.Cancel;
+                return -1;
+            }
+        }
+        bool CheckAuthCode(AuthCode authCode)
+        {
+            if (authCode != AuthCode.Success)
+            {
+                if (SessionHelp.IsUserFault(authCode))
+                {
+                    DialogResult = DialogResult.Abort;
+                }
+                else
+                {
+                    MessageBox.Show("Ошибка при выполнении запроса!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    LoadSessions();
+                }
                 return false;
             }
             return true;

@@ -76,23 +76,9 @@ namespace ProtocolLib
             Array.Copy(data, 0, tmp, 1, data.Length);
             data = tmp;
         }
-        /*public static string LoginCode(AuthCode authCode)
-        {
-            switch (authCode)
-            {
-                case AuthCode.Success:
-                    return "Пользователь аутентфицирован!";
-                case AuthCode.UserNotFound:
-                    return "Пользователь не найден!";
-                case AuthCode.UserNotAuthenticated:
-                    return "Пользователь не аутентфицирован!";
-                default:
-                    return "Что-то пошло не так!";
-            }
-        }*/
         public delegate void SetProgress(int per);
-        protected void SendData(Socket tcpSocket, byte[] SK, byte[] data, byte[] Rs = null,
-            SetProgress setProgress = null)
+        protected void SendData(Socket tcpSocket, byte[] SK, byte[] data,
+            byte[] Rs = null, SetProgress setProgress = null)
         {
             if (setProgress == null) setProgress = (int per) => { };
             using (var ms = new MemoryStream(data))
@@ -101,7 +87,7 @@ namespace ProtocolLib
                 ms.Read(buffer, 0, buffer.Length);
                 byte[] encrypt = CryptHelp.EncryptPackage(buffer, SK, data.Length, Rs);
                 tcpSocket.Send(DataHelp.AddDataSize(encrypt));
-                // send left data if need
+                // send left data
                 int countLeft;
                 while ((countLeft = (int)(ms.Length - ms.Position)) > 0)
                 {

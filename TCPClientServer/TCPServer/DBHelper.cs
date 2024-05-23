@@ -192,5 +192,22 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@id", sessionId);
             return cmd.ExecuteNonQuery() > 0;
         }
+        public bool TryDeleteUserSession(int sessionId, int deleteId)
+        {
+            var sql = "DELETE FROM sessions WHERE id = @deleteId" +
+                " AND user_id = dbo.get_user_id(@sessionId)";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@deleteId", deleteId);
+            cmd.Parameters.AddWithValue("@sessionId", sessionId);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        public int DeleteOtherUserSession(int sessionId)
+        {
+            var sql = "DELETE FROM sessions WHERE user_id = dbo.get_user_id(@sessionId)" +
+                " AND id != @sessionId";
+            var cmd = new SqlCommand(sql, connection);
+            cmd.Parameters.AddWithValue("@sessionId", sessionId);
+            return cmd.ExecuteNonQuery();
+        }
     }
 }

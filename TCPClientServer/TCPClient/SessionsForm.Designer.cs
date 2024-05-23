@@ -206,6 +206,7 @@
             this.delete_other_b.TabIndex = 13;
             this.delete_other_b.Text = "Отключить все другие сессии";
             this.delete_other_b.UseVisualStyleBackColor = true;
+            this.delete_other_b.Click += new System.EventHandler(this.delete_other_b_Click);
             // 
             // delete_selected_b
             // 

@@ -229,19 +229,22 @@ namespace ProtocolLib
                     return;
                 }
 
-                // Send random bytes
+                // отправка случайного набора байт
                 CryptHelp.GetRandomBytes(out byte[] Rand);
                 byte[] encrypt = CryptHelp.EncryptAes(Rand, session.Key);
                 AddAuthCode(ref encrypt, AuthCode.Success);
                 tcpClient.Send(encrypt);
 
-                // Receive request
+                // получение данных
                 byte[] buffer = new byte[bufferSize];
-                ReceiveCode code = ReceiveData(tcpClient, out decrypt, buffer, session.Key, null, Rand, MaxReceiveSize);
+                ReceiveCode code = ReceiveData(tcpClient, out decrypt, buffer, session.Key,
+                    null, Rand, MaxReceiveSize);
+
                 // данные неверные, повреждены и/или неверный hmac пакета 
                 if (code != ReceiveCode.Received)
                 {
-                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, $"Запрос отклонён! {Enum.GetName(typeof(ReceiveCode), code)}");
+                    ConsoleWriteEndPoint(tcpClient.RemoteEndPoint,
+                        $"Запрос отклонён! {Enum.GetName(typeof(ReceiveCode), code)}");
                     return;
                 }
                 byte[] responce = request(session.Id, decrypt);

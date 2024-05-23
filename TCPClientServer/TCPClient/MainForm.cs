@@ -285,6 +285,7 @@ namespace TCPClient
             {
                 MessageBox.Show("Файл не удалён!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            MessageBox.Show("Файл удалён!", "Успешно", MessageBoxButtons.OK, MessageBoxIcon.Information);
             LoadFilesList();
         }
 

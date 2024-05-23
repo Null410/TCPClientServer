@@ -72,7 +72,7 @@ namespace TCPServer
                         break;
                     case QueryCode.DeleteSession:
                         responce = BitConverter.GetBytes(dbHelper
-                            .TryDeleteUserSession(sessionId));
+                            .TryDeleteUserSession(sessionId, BitConverter.ToInt32(request, 0)));
                         break;
                     case QueryCode.FilesList:
                         responce = DataHelp.GetBytes(RequestHelp
@@ -90,7 +90,9 @@ namespace TCPServer
                         fileId = BitConverter.ToInt32(request, 0);
                         responce = BitConverter.GetBytes(dbHelper.TryDeleteFile(fileId, sessionId));
                         break;
-
+                    case QueryCode.DeleteOtherSessions:
+                        responce = BitConverter.GetBytes(dbHelper.DeleteOtherUserSession(sessionId));
+                        break;
                 }
             }
             catch (Exception ex)

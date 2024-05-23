@@ -69,6 +69,7 @@ namespace RequestLib
         FilesList,
         SendFile,
         GetFile,
-        DeleteFile
+        DeleteFile,
+        DeleteOtherSessions
     }
 }
