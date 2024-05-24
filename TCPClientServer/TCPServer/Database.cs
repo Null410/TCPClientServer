@@ -60,21 +60,10 @@ namespace TCPServer
         }
         public int WriteSessionKey(int userId, DateTime dateUtc, string deviceApp, byte[] key)
         {
-            SqlTransaction sqlTransaction = null;
-            try
-            {
-                string[] tmp = deviceApp.Split(split);
-                sqlTransaction = connection.BeginTransaction();
-                deleteSession(userId, tmp, sqlTransaction);
-                int sessionId = writeSession(userId, dateUtc, tmp, key, sqlTransaction);
-                sqlTransaction.Commit();
-                return sessionId;
-            }
-            catch (Exception ex)
-            {
-                sqlTransaction?.Rollback();
-                throw ex;
-            }           
+            string[] tmp = deviceApp.Split(split);
+            deleteSession(userId, tmp);
+            int sessionId = writeSession(userId, dateUtc, tmp, key);
+            return sessionId;
         }
         public bool TryUpdateSessionKey(int sessionId, DateTime dateUtc, byte[] key)
         {
@@ -88,24 +77,24 @@ namespace TCPServer
             cmd.Parameters.AddWithValue("@key", key);
             return cmd.ExecuteNonQuery() > 0;
         }
-        void deleteSession(int userId, string[] deviceApp, SqlTransaction transaction)
+        void deleteSession(int userId, string[] deviceApp)
         {
             var sql = "DELETE FROM sessions" +
                 " WHERE user_id = @userId" +
                 " AND device = @device" +
                 " AND app = @app;";
-            var cmd = new SqlCommand(sql, connection, transaction);
+            var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@userId", userId);
             cmd.Parameters.AddWithValue("@device", deviceApp[0]);
             cmd.Parameters.AddWithValue("@app", deviceApp[1]);
             cmd.ExecuteNonQuery();
         }
-        int writeSession(int userId, DateTime dateUtc, string[] deviceApp, byte[] key, SqlTransaction transaction)
+        int writeSession(int userId, DateTime dateUtc, string[] deviceApp, byte[] key)
         {
             var sql = "INSERT INTO sessions(user_id, add_date, session_key, device, app)" +
                 " OUTPUT Inserted.id" +
                 " VALUES(@userId, @date, @key, @device, @app)";
-            var cmd = new SqlCommand(sql, connection, transaction);
+            var cmd = new SqlCommand(sql, connection);
 
             cmd.Parameters.AddWithValue("@userId", userId);
             cmd.Parameters.AddWithValue("@date", DateHelp.GetStrFromDate(dateUtc, dateFormat));
