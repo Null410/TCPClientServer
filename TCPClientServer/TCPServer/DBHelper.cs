@@ -113,63 +113,63 @@ namespace TCPServer
         {
             string filepath = GetFilePath(fileId, sessionId);
             if (filepath == null) return false;
-            SqlTransaction sqlTransaction = null;
+            //SqlTransaction sqlTransaction = null;
             try
             {
-                sqlTransaction = connection.BeginTransaction();
-                deleteFile(fileId, sqlTransaction);
+                //sqlTransaction = connection.BeginTransaction();
+                deleteFile(fileId);//, sqlTransaction);
                 RemoveFile(filepath);
             }
             catch (Exception)
             {
-                sqlTransaction?.Rollback();
+               // sqlTransaction?.Rollback();
                 return false;
             }
-            sqlTransaction.Commit();
+            //sqlTransaction.Commit();
             return true;
         }
         private void RemoveFile(string path)
         {
             System.IO.File.Delete(path);
         }
-        private int deleteFile(int fileId, SqlTransaction sqlTransaction)
+        private int deleteFile(int fileId)//, SqlTransaction sqlTransaction)
         {
             var sql = "DELETE FROM files WHERE id = @fileId";
-            var cmd = new SqlCommand(sql, connection, sqlTransaction);
+            var cmd = new SqlCommand(sql, connection);//, sqlTransaction);
             cmd.Parameters.AddWithValue("@fileId", fileId);
             return cmd.ExecuteNonQuery();
         }
         public bool TryAddFile(int sessionId, byte[] bytes, string dirPath, string fileName)
         {
-            SqlTransaction sqlTransaction = null;
+            //SqlTransaction sqlTransaction = null;
             try
             {
-                sqlTransaction = connection.BeginTransaction();
+                //sqlTransaction = connection.BeginTransaction();
                 var fullPath = Path.Combine(dirPath, fileName);
-                if (insertFile(fileName, fullPath, sessionId, bytes.Length, sqlTransaction) != 1)
+                if (insertFile(fileName, fullPath, sessionId, bytes.Length) != 1)//, sqlTransaction) != 1)
                 {
-                    sqlTransaction.Rollback();
+                    //sqlTransaction.Rollback();
                     return false;
                 }
                 addFile(bytes, fullPath);
             }
             catch (Exception)
             {
-                sqlTransaction?.Rollback();
+                //sqlTransaction?.Rollback();
                 return false;
             }
-            sqlTransaction.Commit();
+            //sqlTransaction.Commit();
             return true;
         }
         void addFile(byte[] bytes, string fullPath)
         {
             File.WriteAllBytes(fullPath, bytes);
         }
-        private int insertFile(string fileName, string fullPath, int sessionId, int size, SqlTransaction sqlTransaction)
+        private int insertFile(string fileName, string fullPath, int sessionId, int size)//, SqlTransaction sqlTransaction)
         {
             var sql = "INSERT INTO files(name, user_id, size, path)" +
                 " VALUES(@name, (SELECT user_id FROM sessions WHERE id = @sessionId), @size, @path)";
-            var cmd = new SqlCommand(sql, connection, sqlTransaction);
+            var cmd = new SqlCommand(sql, connection);//, sqlTransaction);
 
             cmd.Parameters.AddWithValue("@name", fileName);
             cmd.Parameters.AddWithValue("@sessionId", sessionId);
