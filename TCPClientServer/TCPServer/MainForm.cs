@@ -120,12 +120,16 @@ namespace TCPServer
             { 
                 return false;  
             }
-            string dirPath = Path.Combine(filesDirPath, userId.ToString());
+            string dirPath = GetDirPath(userId);// Path.Combine(filesDirPath, userId.ToString());
             if(!Directory.Exists(dirPath))
             {
                 Directory.CreateDirectory(dirPath);
             }
             return dbHelper.TryAddFile(sessionId, bytes, dirPath, DataHelp.GetString(fileName));
+        }
+        public static string GetDirPath(int userId)
+        {
+            return Path.Combine(filesDirPath, userId.ToString());
         }
         void MenuItemEnabled(bool enabled)
         {

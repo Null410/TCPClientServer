@@ -42,6 +42,7 @@
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.update_b = new System.Windows.Forms.Button();
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
+            this.button1 = new System.Windows.Forms.Button();
             this.delete_user_b = new System.Windows.Forms.Button();
             this.label6 = new System.Windows.Forms.Label();
             this.login_tb = new System.Windows.Forms.TextBox();
@@ -50,7 +51,6 @@
             this.sessions_dgv = new System.Windows.Forms.DataGridView();
             this.label7 = new System.Windows.Forms.Label();
             this.id_tb = new System.Windows.Forms.TextBox();
-            this.button1 = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.users_dgv)).BeginInit();
             this.tableLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
@@ -74,7 +74,6 @@
             this.Column5,
             this.Column6});
             this.users_dgv.Location = new System.Drawing.Point(3, 3);
-            this.users_dgv.MultiSelect = false;
             this.users_dgv.Name = "users_dgv";
             this.users_dgv.ReadOnly = true;
             this.users_dgv.RowHeadersVisible = false;
@@ -84,6 +83,7 @@
             this.users_dgv.Size = new System.Drawing.Size(236, 464);
             this.users_dgv.TabIndex = 0;
             this.users_dgv.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellDoubleClick);
+            this.users_dgv.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.users_dgv_PreviewKeyDown);
             // 
             // Column5
             // 
@@ -185,6 +185,7 @@
             this.add_login_tb.Name = "add_login_tb";
             this.add_login_tb.Size = new System.Drawing.Size(472, 22);
             this.add_login_tb.TabIndex = 3;
+            this.add_login_tb.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.add_login_tb_PreviewKeyDown);
             // 
             // add_password_tb
             // 
@@ -275,6 +276,19 @@
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle());
             this.tableLayoutPanel2.Size = new System.Drawing.Size(543, 329);
             this.tableLayoutPanel2.TabIndex = 2;
+            // 
+            // button1
+            // 
+            this.tableLayoutPanel2.SetColumnSpan(this.button1, 2);
+            this.button1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.button1.Location = new System.Drawing.Point(3, 291);
+            this.button1.MinimumSize = new System.Drawing.Size(0, 35);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(537, 35);
+            this.button1.TabIndex = 12;
+            this.button1.Text = "Удалить сессию";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
             // delete_user_b
             // 
@@ -375,19 +389,6 @@
             this.id_tb.Size = new System.Drawing.Size(415, 22);
             this.id_tb.TabIndex = 7;
             this.id_tb.Text = "-";
-            // 
-            // button1
-            // 
-            this.tableLayoutPanel2.SetColumnSpan(this.button1, 2);
-            this.button1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.button1.Location = new System.Drawing.Point(3, 291);
-            this.button1.MinimumSize = new System.Drawing.Size(0, 35);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(537, 35);
-            this.button1.TabIndex = 12;
-            this.button1.Text = "Удалить сессию";
-            this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
             // UsersForm
             // 

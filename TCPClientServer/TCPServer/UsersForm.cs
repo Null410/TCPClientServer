@@ -187,5 +187,59 @@ namespace TCPServer
             }
             LoadSessions(selectedUserId);
         }
+
+        private void add_login_tb_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
+        {
+            if (e.KeyCode != Keys.F5)
+            {
+                return;
+            }
+            var res = MessageBox.Show("Подвердите действие!", "Отладка", MessageBoxButtons.OKCancel);
+            if (res != DialogResult.OK) return;
+            _ = new TestAdd(dbHelper).ShowDialog();
+            FillUsers();
+        }
+
+        private void users_dgv_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
+        {
+            if (e.KeyCode != Keys.Delete
+                && e.KeyCode != Keys.Back)
+            {
+                return;
+            }
+            var rows = users_dgv.SelectedRows;
+            if (rows.Count == 0)
+            {
+                return;
+            }
+            var res = MessageBox.Show("Удалить выбранных пользователей?", "Внимание",
+                MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+            if (res != DialogResult.Yes) return;
+
+            int count = 0;
+            try
+            {
+                foreach (DataGridViewRow row in rows)
+                {
+                    int id = Convert.ToInt32(row.Cells[0].Value);
+                    if (dbHelper.TryDeleteUser(id))
+                    {
+                        ++count;
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            if (count > 0)
+            {
+                MessageBox.Show("Удалено пользователей: " + count,
+                    "Успешно", MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                ClearSelected();
+            }
+            FillUsers();
+        }
     }
 }

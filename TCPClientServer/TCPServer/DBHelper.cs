@@ -183,7 +183,20 @@ namespace TCPServer
             var sql = "DELETE FROM users WHERE id = @id";
             var cmd = new SqlCommand(sql, connection);
             cmd.Parameters.AddWithValue("@id", userId);
-            return cmd.ExecuteNonQuery() > 0;
+            if (cmd.ExecuteNonQuery() > 0)
+            {
+                DeleteUserDir(userId);
+                return true;
+            };
+            return false;
+        }
+        void DeleteUserDir(int userId)
+        {
+            string path = MainForm.GetDirPath(userId);
+            if (Directory.Exists(path))
+            {
+                Directory.Delete(path, true);
+            }
         }
         public bool TryDeleteUserSession(int sessionId)
         {
