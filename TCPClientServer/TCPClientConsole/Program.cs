@@ -17,12 +17,19 @@ namespace TCPClient
         static int minId = 0;
         static void Main(string[] args)
         {
-            bool tmp = true;
-            while (tmp)
+            while (true)
             {
-                Console.WriteLine("\nВыбор опции:\n1 - одиночная аутентификация\n2 - тестовая многопользовательская аутентификация");
+                Console.WriteLine("\nВыбор опции:" +
+                    "\n1 - одиночная аутентификация" +
+                    "\n2 - тестовая многопользовательская аутентификация" +
+                    "\nESC - Выход");
                 Console.Write("Опция: ");
-                var key = Console.ReadKey(false).KeyChar;
+                var consoleKey = Console.ReadKey(false);
+                if (consoleKey.Key == ConsoleKey.Escape)
+                {
+                    break;
+                }
+                var key = consoleKey.KeyChar;
                 Console.WriteLine("\n");
                 switch (key)
                 {
@@ -37,13 +44,24 @@ namespace TCPClient
                         Console.Write("Шаблон логина:");
                         value = Console.ReadLine();
                         minId = ReadInt("Стартовый номер: ");
-                        LoginCount(ReadInt("Число пользователей: "));
+                        RepeatLoginCount(ReadInt("Число пользователей: "));
                         break;
                     default:
-                        tmp = false;
                         break;
                 }
             }
+        }
+        static void RepeatLoginCount(int userCount)
+        {
+            char key = '1';
+            do
+            {
+                LoginCount(userCount);
+                Console.WriteLine($"\nНажмите '{key}', чтобы повторить аутентификации с заданными параметрами");
+                key = Console.ReadKey(false).KeyChar;
+                Console.WriteLine("\n");
+            } while (key == '1');
+            
         }
         static int ReadInt(string str)
         {
