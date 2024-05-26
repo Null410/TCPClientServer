@@ -100,7 +100,7 @@ namespace ProtocolLib
             CryptHelp.GetRandomBytes(out byte[] Rc);
             // временная метка (UTC)
             byte[] toEncrypt = AddTimestamp(Rc);
-            byte[] encrypt = CryptHelp.EncryptAes(toEncrypt, HSP);
+            byte[] encrypt = CryptHelp.EncryptAesNonePaddig(toEncrypt, HSP);
 
             byte[] toSend = new byte[encrypt.Length + loginBytes.Length + 1];
             toSend[0] = (byte)loginBytes.Length;

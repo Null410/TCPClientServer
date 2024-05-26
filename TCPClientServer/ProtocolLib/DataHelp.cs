@@ -10,14 +10,14 @@ namespace ProtocolLib
 {
     public static class DataHelp
     {
-        static readonly Encoding dataEncoding = Encoding.GetEncoding("windows-1251");
+        public static readonly Encoding DataEncoding = Encoding.GetEncoding("windows-1251");
         public static byte[] GetBytes(string str)
         {
-            return dataEncoding.GetBytes(str);
+            return DataEncoding.GetBytes(str);
         }
         public static string GetString(byte[] bytes)
         {
-            return dataEncoding.GetString(bytes);
+            return DataEncoding.GetString(bytes);
         }
         public static byte[] CombineArrays(byte[] first, byte[] second)
         {

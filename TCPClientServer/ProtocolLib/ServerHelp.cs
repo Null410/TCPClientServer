@@ -122,7 +122,7 @@ namespace ProtocolLib
             try
             {
                 // Rc + временная метка            
-                byte[] decrypt = CryptHelp.DecryptAesToBytes(encrypt, user.Key);
+                byte[] decrypt = CryptHelp.DecryptAesNonePadding(encrypt, user.Key);
                 if (!CheckTimestamp(decrypt))
                 {
                     ConsoleWriteEndPoint(tcpClient.RemoteEndPoint, "Временная метка недействительна");

@@ -14,7 +14,7 @@ namespace ProtocolLib
     public static class CryptHelp
     {
         static readonly CipherMode aesMode = CipherMode.CBC;
-        static readonly PaddingMode paddingMode = PaddingMode.PKCS7;
+        const PaddingMode paddingMode = PaddingMode.;
         static readonly int aesBlockSize = 128;
         static readonly int aesByteBlockSize = aesBlockSize / 8;
         static readonly int aesKeySize = 256;
@@ -25,7 +25,11 @@ namespace ProtocolLib
         static readonly int publicKeyByteSize = 72;
         internal static void GetRandomBytes(out byte[] bytes)
         {
-            bytes = new byte[RByteSize];
+            GetRandomBytes(out bytes, RByteSize);
+        }
+        internal static void GetRandomBytes(out byte[] bytes, int len)
+        {
+            bytes = new byte[len];
             using (var rngCsp = new RNGCryptoServiceProvider())
             {
                 rngCsp.GetBytes(bytes);
@@ -68,24 +72,20 @@ namespace ProtocolLib
                 return hmac.ComputeHash(value);
             }
         }
-        /*public static bool CompareWithHMAC(byte[] hash, byte[] value, byte[] key)
+        static Aes getAes(byte[] key, byte[] IV, PaddingMode padding = paddingMode)
         {
-            return hash.SequenceEqual(ComputeHMAC(value, key));
-        }*/
-        static Aes getAes(byte[] key, byte[] IV)
-        {
-            Aes aes = getAes(key);
+            Aes aes = getAes(key, padding);
             aes.IV = IV;
             return aes;
         }
-        static Aes getAes(byte[] key)
+        static Aes getAes(byte[] key, PaddingMode padding = paddingMode)
         {
             Aes aes = Aes.Create();
             aes.BlockSize = aesBlockSize;
             aes.KeySize = aesKeySize;
             aes.Key = key;
             aes.Mode = aesMode;
-            aes.Padding = paddingMode;
+            aes.Padding = padding;
             return aes;
         }
         internal static byte[] EncryptAes(string value, byte[] key)
@@ -112,6 +112,52 @@ namespace ProtocolLib
         {
             return EncryptAes(DataHelp.GetString(value), key);
         }
+        internal static byte[] EncryptAesNonePaddig(byte[] value, byte[] key)
+        {
+            int len = getNonePaddingLen(value.Length);
+            GetRandomBytes(out byte[] tmp, len - value.Length);
+            using (Aes aes = getAes(key, PaddingMode.None))
+            {
+                byte[] IV = aes.IV;
+                ICryptoTransform encryptor = aes.CreateEncryptor(aes.Key, IV);
+                using (var ms = new MemoryStream())
+                {
+                    ms.Write(IV, 0, IV.Length);
+                    using (var cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
+                    {
+                        using (StreamWriter sw = new StreamWriter(cs, DataHelp.DataEncoding))
+                        {
+                            sw.Write(DataHelp.GetString(DataHelp.CombineArrays(value, tmp)));
+                        }
+                    }
+                    return ms.ToArray();
+                }
+            }
+        }
+        internal static byte[] DecryptAesNonePadding(byte[] bytes, byte[] key)
+        {
+            splitIV(bytes, out byte[] IV, out byte[] value);
+            using (Aes aes = getAes(key, IV, PaddingMode.None))
+            {
+                ICryptoTransform decryptor = aes.CreateDecryptor(aes.Key, aes.IV);
+                using (var ms = new MemoryStream(value))
+                {
+                    using (var cs = new CryptoStream(ms, decryptor, CryptoStreamMode.Read))
+                    {
+                        using (var sr = new StreamReader(cs, DataHelp.DataEncoding))
+                        {
+                            return DataHelp.GetBytes(sr.ReadToEnd());
+                        }
+                    }
+                }
+            }
+        }
+        internal static int getNonePaddingLen(int bytesLen)
+        {
+            int len = bytesLen + aesByteBlockSize - 1;
+            len -= (len % aesByteBlockSize );
+            return len;
+        }
         internal static byte[] EncryptAes(int value, byte[] key)
         {
             return EncryptAes(BitConverter.GetBytes(value), key);
@@ -134,26 +180,18 @@ namespace ProtocolLib
                 }
             }
         }
-        /*public static string DecryptAes(string value, byte[] key, byte[] IV)
-        {
-            return DecryptAes(encoding.GetBytes(value), key, IV);
-        }*/
-        internal static byte[] DecryptAesToBytes(byte[] value, byte[] key, byte[] IV)
-        {
-            return DataHelp.GetBytes(DecryptAes(value, key, IV));
-        }
-        /*public static byte[] DecryptBytesAes(string value, byte[] key, byte[] IV)
-        {
-            return encoding.GetBytes(DecryptAes(value, key, IV));
-        }*/
 
         internal static string DecryptAes(byte[] bytes, byte[] key)
         {
-            byte[] IV = new byte[aesByteBlockSize];
-            byte[] value = new byte[bytes.Length - IV.Length];
+            splitIV(bytes, out byte[] IV, out byte[] value);
+            return DecryptAes(value, key, IV);
+        }
+        static void splitIV(byte[] bytes, out byte[] IV, out byte[] value)
+        {
+            IV = new byte[aesByteBlockSize];
+            value = new byte[bytes.Length - IV.Length];
             Array.Copy(bytes, IV, IV.Length);
             Array.Copy(bytes, IV.Length, value, 0, value.Length);
-            return DecryptAes(value, key, IV);
         }
         internal static byte[] DecryptAesToBytes(byte[] bytes, byte[] key)
         {
