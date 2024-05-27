@@ -19,7 +19,7 @@ namespace TCPClient
 {
     internal partial class EnterForm : Form
     {
-        static bool saveSK = true;
+        static bool saveSK;
         Settings settings;
         SessionInfo sessionInfo;
         MainForm mainForm;
@@ -39,11 +39,16 @@ namespace TCPClient
         {
             if (File.Exists(sessionInfoPath))
             {
+                saveSK = true;
                 try
                 {
                     return DataHelp.DeserializeFromFile<SessionInfo>(sessionInfoPath);
                 }
                 catch (Exception) { }
+            }
+            else
+            {
+                saveSK = false;
             }
             return null;
         }
@@ -156,6 +161,7 @@ namespace TCPClient
         }
         public static bool TrySaveSessionKey(SessionInfo sessionInfo)
         {
+            if (!saveSK) return true;
             try
             {
                 DataHelp.SerializeToFile(sessionInfo, sessionInfoPath);

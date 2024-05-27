@@ -84,13 +84,13 @@ namespace ProtocolLib
                 {
                     throw ex;
                 }
-                finally 
+                /*finally 
                 {
-                    if (tcpClient.Connected)
+                    if (tcpClient != null  && tcpClient.Connected)
                     {
-                        tcpClient.Disconnect(false);
+                        tcpClient?.Disconnect(false);
                     }
-                }
+                }*/
             }
             return authCode;
         }

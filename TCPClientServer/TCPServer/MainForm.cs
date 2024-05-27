@@ -177,6 +177,7 @@ namespace TCPServer
             if (richTextBox1.Text.Length + value.Length > MaxLogSize)
             {
                 ClearFirstLog(value.Length);
+                //richTextBox1.AppendText("\n");
             }
             richTextBox1.AppendText(value);
             richTextBox1.ScrollToCaret();
