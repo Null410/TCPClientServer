@@ -33,6 +33,7 @@ namespace TCPServer
         }
         void FillUsers()
         {
+            Text = "Пользователи";
             try
             {
                 DataTable ds = dbHelper.GetUsers();
@@ -40,6 +41,7 @@ namespace TCPServer
                 users_dgv.DataSource = ds;
                 users_dgv.Columns[0].AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader;
                 users_dgv.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                Text += $" (всего: {users_dgv.RowCount})";
             }
             catch (Exception ex)
             {

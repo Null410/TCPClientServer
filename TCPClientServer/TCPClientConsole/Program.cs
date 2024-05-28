@@ -20,7 +20,7 @@ namespace TCPClient
         static int[][] timeArray;
         static int round;
         const string fileName = "TestData";
-        const string fileExt = ".xlsm";
+        const string fileExt = ".csv";
         static void Main(string[] args)
         {
             Console.ForegroundColor = ConsoleColor.Black;
@@ -29,7 +29,7 @@ namespace TCPClient
             while (true)
             {
                 round = 0;
-                Console.WriteLine("\nВыбор опции:" +
+               Console.WriteLine("\nВыбор опции:" +
                     "\n1 - одиночная аутентификация" +
                     "\n2 - многопользовательская аутентификация" +
                     "\nESC - Выход");
@@ -61,27 +61,36 @@ namespace TCPClient
         static void LoginCountMenu()
         {
             int count = GetLoginData();
-            Console.WriteLine("\nВыбор опции:" +
+            char key1 = '1';
+            do
+            {
+                Console.WriteLine("\nВыбор опции:" +
                     "\n1 - последовательная многопользовательская аутентификация" +
                     "\n2 - параллельная многопользовательская аутентификация" +
                     "\n3 - анализ изменения времени от числа одновременных аутентификаций");
-            Console.Write("Опция: ");
-            var key = Console.ReadKey(false).KeyChar;
-            Console.WriteLine("\n");
-            switch (key)
-            {
-                case '1':
-                    LoginCountSerial(count);
-                    break;
-                case '2':
-                    RepeatLoginCountParallel(count);
-                    break;
-                case '3':
-                    LoginCountAnalysis(count);
-                    break;
-                default:
-                    break;
-            }
+                Console.Write("Опция: ");
+                var key = Console.ReadKey(false).KeyChar;
+                Console.WriteLine("\n");
+
+                round = 0;
+                switch (key)
+                {
+                    case '1':
+                        LoginCountSerial(count);
+                        break;
+                    case '2':
+                        LoginCountParallel(count);
+                        break;
+                    case '3':
+                        LoginCountAnalysis(count);
+                        break;
+                    default:
+                        break;
+                }
+                Console.WriteLine($"\nНажмите '{key1}', чтобы повторить аутентификации с заданными параметрами");
+                key1 = Console.ReadKey(false).KeyChar;
+                Console.WriteLine("\n");
+            } while (key1 == '1');
         }
         static int GetLoginData()
         {
@@ -89,19 +98,6 @@ namespace TCPClient
             value = Console.ReadLine();
             minId = ReadInt("Стартовый номер: ");
             return ReadInt("Число пользователей: ");
-        }
-        static void RepeatLoginCountParallel(int userCount)
-        {
-            char key = '1';
-            do
-            {
-                LoginCountParallel(userCount);
-                WriteFile("Parallel");
-                Console.WriteLine($"\nНажмите '{key}', чтобы повторить аутентификации с заданными параметрами");
-                key = Console.ReadKey(false).KeyChar;
-                Console.WriteLine("\n");
-            } while (key == '1');
-            
         }
         static void WriteFile(string option)
         {
@@ -155,7 +151,7 @@ namespace TCPClient
         {
             timeArray = getArray(count, 1);
             Parallel.For(0, count, TryLogin);
-            round = 0;
+            WriteFile("Parallel");
         }
         static void LoginCountSerial(int count)
         {
