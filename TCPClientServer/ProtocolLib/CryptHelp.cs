@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
+﻿//CryptHelp.cs
+using System;
 using System.IO;
-using System.IO.Pipes;
 using System.Linq;
 using System.Security.Cryptography;
-using System.Security.Policy;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ProtocolLib
 {
@@ -138,15 +133,15 @@ namespace ProtocolLib
         {
             return DecryptAes(encoding.GetBytes(value), key, IV);
         }*/
-        internal static byte[] DecryptAesToBytes(byte[] value, byte[] key, byte[] IV)
-        {
-            return DataHelp.GetBytes(DecryptAes(value, key, IV));
-        }
+
         /*public static byte[] DecryptBytesAes(string value, byte[] key, byte[] IV)
         {
             return encoding.GetBytes(DecryptAes(value, key, IV));
         }*/
-
+        internal static byte[] DecryptAesToBytes(byte[] value, byte[] key, byte[] IV)
+        {
+            return DataHelp.GetBytes(DecryptAes(value, key, IV));
+        }
         internal static string DecryptAes(byte[] bytes, byte[] key)
         {
             byte[] IV = new byte[aesByteBlockSize];

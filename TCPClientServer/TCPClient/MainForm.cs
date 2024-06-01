@@ -1,22 +1,16 @@
-﻿using ProtocolLib;
+﻿//MainForm.cs
+using ProtocolLib;
 using RequestLib;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Data.Common;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
 using System.Net.Sockets;
-using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using TCPClient.Properties;
-using static ProtocolLib.CSHelp;
 
 namespace TCPClient
 {

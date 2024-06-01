@@ -1,8 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿//User.cs
+using System;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ProtocolLib
 {

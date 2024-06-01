@@ -1,14 +1,9 @@
-﻿using ProtocolLib;
+﻿//TCPClientConsole
+//Program.cs
+using ProtocolLib;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Net.Sockets;
-using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace TCPClient
@@ -196,10 +191,9 @@ namespace TCPClient
                 var stopwatch = Stopwatch.StartNew();
                 AuthCode code = client.TryLogin(login, password, out byte[] SK, out int sessionId);
                 stopwatch.Stop();
-                double s = stopwatch.ElapsedMilliseconds / 1000f;// (DateTime.Now - date).Milliseconds / 1000f;
+                double s = stopwatch.ElapsedMilliseconds / 1000f;
                 Console.Write(code == AuthCode.Success ? "+ Успешно! " : "- ");
-                Console.WriteLine(login + " : " + s + " с");                
-                //Console.WriteLine("[" + stopwatch.ElapsedMilliseconds + " мс] ");
+                Console.WriteLine(login + " : " + s + " с");
                 return (int)stopwatch.ElapsedMilliseconds;
             }
             catch (Exception ex)

@@ -1,10 +1,10 @@
-﻿using ProtocolLib;
+﻿//SessionsForm.cs
+using ProtocolLib;
 using RequestLib;
 using System;
 using System.Data;
 using System.Net.Sockets;
 using System.Windows.Forms;
-using static ProtocolLib.ServerHelp;
 
 namespace TCPClient
 {

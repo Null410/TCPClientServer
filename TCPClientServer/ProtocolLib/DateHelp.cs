@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿//DateHelp.cs
+using System;
 
 namespace ProtocolLib
 {
-    //internal
     public static class DateHelp
     {
         readonly static double epsSeconds = new TimeSpan(0, 1, 0).TotalSeconds;

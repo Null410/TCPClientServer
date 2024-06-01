@@ -1,19 +1,10 @@
-﻿using ProtocolLib;
+﻿//EnterForm.cs
+using ProtocolLib;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Diagnostics.Eventing.Reader;
-using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Net.Sockets;
-using System.Text;
-using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Xml;
-using System.Xml.Serialization;
 
 namespace TCPClient
 {
@@ -201,7 +192,6 @@ namespace TCPClient
             if (sessionInfo != null)
             {
                 ClientHelp client = new ClientHelp(settings, getDevice(), receiveTimeout);
-//проверка актуальности ключа уже здесь client.Request
                 ShowMain(client, sessionInfo);
             }
         }
